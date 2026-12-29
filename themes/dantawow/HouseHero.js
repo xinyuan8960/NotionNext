@@ -4,6 +4,7 @@ import SmartLink from '@/components/SmartLink'
 import CONFIG from './config'
 import hotspots from './house-hotspots.json'
 import HouseSnow from './HouseSnow'
+import { useFireSound } from './useFireSound'
 
 const HOTSPOT_GUIDE_ORDER = ['bookshelf', 'map', 'fireplace', 'camera', 'cat']
 
@@ -86,11 +87,7 @@ const FireplaceHotspot = ({
       <span className='dantawow-house-fire-dim' />
       <span className='dantawow-house-fire-glow dantawow-house-fire-glow--one' />
       <span className='dantawow-house-fire-glow dantawow-house-fire-glow--two' />
-      <span className='dantawow-house-embers'>
-        <span />
-        <span />
-        <span />
-      </span>
+      <span className='dantawow-house-ember' />
     </div>
     <button
       type='button'
@@ -102,8 +99,8 @@ const FireplaceHotspot = ({
     />
     <span
       className={`dantawow-house-hotspot-indicator${
-        guidingHotspot === 'fireplace' ? ' is-guiding' : ''
-      }`}
+        isLit ? '' : ' is-ember'
+      }${guidingHotspot === 'fireplace' ? ' is-guiding' : ''}`}
       style={getIndicatorStyle(area.indicator || area)}
       aria-hidden='true'
     >
@@ -172,7 +169,11 @@ const RoomHotspots = ({
 const HeroCopy = ({ siteTitle, tagline }) => (
   <div className='dantawow-house-copy'>
     <p className='dantawow-eyebrow'>A SMALL HOUSE FOR BIG FEELINGS</p>
-    <h1 id='house-title'>{siteTitle}</h1>
+    <h1 id='house-title'>
+      <SmartLink href='/' prefetch={false}>
+        {siteTitle}
+      </SmartLink>
+    </h1>
     <p>{tagline}</p>
   </div>
 )
@@ -184,7 +185,8 @@ export default function HouseHero({
   categoryOptions
 }) {
   const categoryHotspots = getCategoryHotspots(categoryOptions)
-  const [fireOn, setFireOn] = useState(true)
+  const [fireOn, setFireOn] = useState(false)
+  const playFireSound = useFireSound()
   const [guidingHotspot, setGuidingHotspot] = useState(null)
 
   useEffect(() => {
@@ -227,6 +229,11 @@ export default function HouseHero({
       reducedMotion.removeEventListener('change', stopForReducedMotion)
     }
   }, [])
+
+  const toggleFire = () => {
+    setFireOn(!fireOn)
+    playFireSound(!fireOn)
+  }
 
   const desktopAspectRatio =
     heroImages?.aspectRatio?.desktop ||
@@ -290,7 +297,7 @@ export default function HouseHero({
                   layout={hotspots.hotspots.desktop}
                   categoryHotspots={categoryHotspots}
                   fireOn={fireOn}
-                  onFireToggle={() => setFireOn(current => !current)}
+                  onFireToggle={toggleFire}
                   guidingHotspot={guidingHotspot}
                 />
               </div>
@@ -299,7 +306,7 @@ export default function HouseHero({
                   layout={hotspots.hotspots.mobile}
                   categoryHotspots={categoryHotspots}
                   fireOn={fireOn}
-                  onFireToggle={() => setFireOn(current => !current)}
+                  onFireToggle={toggleFire}
                   guidingHotspot={guidingHotspot}
                 />
               </div>

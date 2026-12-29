@@ -42,21 +42,14 @@ export const Style = () => (
       align-items: center;
       border-bottom: 1px solid var(--dt-line);
       display: flex;
-      justify-content: space-between;
+      gap: 9px;
       min-height: 82px;
-    }
-
-    .dantawow-brand,
-    .dantawow-nav {
-      align-items: center;
-      display: flex;
     }
 
     .dantawow-brand {
       color: var(--dt-ink);
       font-family: Georgia, serif;
       font-size: 21px;
-      gap: 9px;
       text-decoration: none;
     }
 
@@ -66,52 +59,11 @@ export const Style = () => (
       width: 34px;
     }
 
-    .dantawow-nav {
-      align-items: center;
-      color: var(--dt-muted);
-      gap: 30px;
-      font-size: 14px;
-    }
-
-    .dantawow-menu-group {
-      position: relative;
-    }
-
-    .dantawow-menu-group summary {
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .dantawow-menu-group summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .dantawow-menu-group summary::after {
-      content: '⌄';
-      margin-left: 5px;
-    }
-
-    .dantawow-menu-submenu {
-      background: var(--dt-paper);
-      border: 1px solid var(--dt-line);
-      box-shadow: 0 10px 26px #21181120;
-      display: grid;
-      gap: 12px;
-      min-width: 160px;
-      padding: 14px;
-      position: absolute;
-      right: 0;
-      top: 100%;
-      z-index: 10;
-    }
-
-    .dantawow-nav a,
     .dantawow-text-link {
       color: inherit;
       text-decoration: none;
     }
 
-    .dantawow-nav a:hover,
     .dantawow-text-link:hover {
       color: var(--dt-berry);
     }
@@ -138,7 +90,7 @@ export const Style = () => (
       overflow: hidden;
       position: relative;
       width: 100vw;
-      background: #322d2a;
+      background: #101a3a;
     }
 
     .dantawow-house-backdrop-picture,
@@ -153,10 +105,11 @@ export const Style = () => (
     }
 
     .dantawow-house-backdrop-picture .dantawow-house-image {
-      filter: blur(18px) brightness(0.62);
+      filter: blur(48px) brightness(0.5);
       inset: 0;
       object-fit: cover;
-      transform: scale(1.05);
+      opacity: 0.3;
+      transform: scale(1.15);
     }
 
     .dantawow-house-night-veil {
@@ -185,12 +138,43 @@ export const Style = () => (
 
     .dantawow-house-artboard {
       aspect-ratio: var(--house-aspect-ratio);
-      background: #3f3831;
-      box-shadow: 0 18px 70px #17120f80;
-      max-width: 100%;
+      background: #101a3a;
+      box-shadow: 0 0 90px 10px #060b1ecc;
+      margin: 0 auto;
       overflow: hidden;
       position: relative;
-      width: 100%;
+      /* 高度封顶 85vh，宽度按比例收窄，整图始终完整可见 */
+      width: min(100%, calc(85vh * (var(--house-aspect-ratio))));
+      width: min(100%, calc(85svh * (var(--house-aspect-ratio))));
+    }
+
+    /* 插画比屏幕窄、两侧露出夜色时，让左右画边渐隐进背景；不裁切画面 */
+    .dantawow-house-artboard::after {
+      background: linear-gradient(
+        90deg,
+        #161b31 0%,
+        #161b3100 7%,
+        #161b3100 93%,
+        #161b31 100%
+      );
+      content: '';
+      display: none;
+      inset: 0;
+      pointer-events: none;
+      position: absolute;
+      z-index: 2;
+    }
+
+    @media (min-width: 701px) and (min-aspect-ratio: 115/100) {
+      .dantawow-house-artboard::after {
+        display: block;
+      }
+    }
+
+    @media (max-width: 700px) and (min-aspect-ratio: 49/100) {
+      .dantawow-house-artboard::after {
+        display: block;
+      }
     }
 
     .dantawow-house-art-picture .dantawow-house-image {
@@ -355,45 +339,35 @@ export const Style = () => (
       animation-delay: -0.6s;
     }
 
-    .dantawow-house-embers {
-      inset: 0;
+    /* 熄火时柴堆里留一点余烬，缓慢明暗，暗示可以点燃 */
+    .dantawow-house-ember {
+      background: radial-gradient(
+        ellipse at 50% 50%,
+        #ffe6a3 0%,
+        #ffc04d 10%,
+        rgba(250, 150, 40, 0.85) 20%,
+        rgba(226, 106, 24, 0.42) 38%,
+        rgba(200, 80, 16, 0.14) 56%,
+        transparent 70%
+      );
+      height: 46%;
+      left: 50%;
       opacity: 0;
-      pointer-events: none;
       position: absolute;
+      top: 74%;
+      transform: translate(-50%, -50%);
       transition: opacity 800ms ease;
+      width: 74%;
     }
 
-    .dantawow-house-embers span {
-      animation: none;
-      background: #ff9e46;
-      border-radius: 50%;
-      box-shadow: 0 0 5px 2px #ff782466;
-      height: 3px;
-      position: absolute;
-      width: 3px;
+    .dantawow-house-hero.is-fire-off .dantawow-house-ember {
+      animation: dantawow-ember-breathe 4.5s ease-in-out infinite;
+      opacity: 0.8;
     }
 
-    .dantawow-house-embers span:nth-child(1) {
-      left: 40%;
-      top: 44%;
-    }
-
-    .dantawow-house-embers span:nth-child(2) {
-      left: 48%;
-      top: 40%;
-    }
-
-    .dantawow-house-embers span:nth-child(3) {
-      left: 54%;
-      top: 48%;
-    }
-
-    .dantawow-house-hero.is-fire-off .dantawow-house-embers {
-      opacity: 1;
-    }
-
-    .dantawow-house-hero.is-fire-off .dantawow-house-embers span {
-      animation: dantawow-ember-breathe 1.2s ease-in-out infinite alternate;
+    /* 余烬本身就是提示，熄火时不再叠加通用圆点 */
+    .dantawow-house-hotspot-indicator.is-ember::before {
+      display: none;
     }
 
     .dantawow-house-night-veil--artboard {
@@ -475,13 +449,14 @@ export const Style = () => (
     }
 
     @keyframes dantawow-ember-breathe {
-      from {
-        opacity: 0.42;
-        transform: scale(0.75);
+      0%,
+      100% {
+        opacity: 0.5;
+        transform: translate(-50%, -50%) scale(0.86);
       }
-      to {
+      50% {
         opacity: 1;
-        transform: scale(1.2);
+        transform: translate(-50%, -50%) scale(1.06);
       }
     }
 
@@ -527,6 +502,11 @@ export const Style = () => (
       margin: 0;
     }
 
+    .dantawow-house-copy h1 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
     .dantawow-house-copy > p:not(.dantawow-eyebrow) {
       font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif;
       font-size: 11px;
@@ -537,17 +517,17 @@ export const Style = () => (
     .dantawow-house-scroll {
       align-items: center;
       background: #f6f0e4e8;
-      bottom: 22px;
+      bottom: 14px;
       border-radius: 100px;
       box-shadow: 0 2px 10px #33241940;
       color: #4e3b2e;
       display: flex;
-      flex-direction: column;
       font-family: Georgia, 'Songti SC', serif;
       font-size: 12px;
       gap: 5px;
       left: 50%;
-      padding: 8px 14px;
+      line-height: 1;
+      padding: 7px 13px;
       position: absolute;
       text-decoration: none;
       transform: translateX(-50%);
@@ -683,9 +663,10 @@ export const Style = () => (
     }
 
     .dantawow-gallery {
+      align-items: start;
       display: grid;
-      gap: 14px;
-      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
     .dantawow-photo {
@@ -696,14 +677,25 @@ export const Style = () => (
     }
 
     .dantawow-photo-image {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 4 / 5;
       background: var(--dt-line);
+      display: block;
       overflow: hidden;
       position: relative;
     }
 
-    .dantawow-photo:nth-child(4n + 2) .dantawow-photo-image {
-      aspect-ratio: 3 / 4;
+    .dantawow-photo-image img {
+      object-position: center;
+      transition: transform 400ms ease;
+    }
+
+    .dantawow-photo-image:hover img {
+      transform: scale(1.03);
+    }
+
+    .dantawow-photo-image:focus-visible {
+      outline: 2px solid var(--dt-moss);
+      outline-offset: 3px;
     }
 
     .dantawow-photo figcaption {
@@ -775,7 +767,6 @@ export const Style = () => (
     }
 
     .dantawow-article a,
-    .dantawow-article-info a,
     .dantawow-archive a {
       color: inherit;
       text-decoration: none;
@@ -806,8 +797,7 @@ export const Style = () => (
       gap: 5px;
     }
 
-    .dantawow-article-byline,
-    .dantawow-article-info-meta {
+    .dantawow-article-byline {
       align-items: center;
       color: var(--dt-muted);
       display: flex;
@@ -843,32 +833,6 @@ export const Style = () => (
       color: var(--dt-brown);
     }
 
-    .dantawow-article-info {
-      border-bottom: 1px solid var(--dt-line);
-      margin-bottom: 32px;
-      padding-bottom: 24px;
-    }
-
-    .dantawow-article-info .dantawow-page-title {
-      align-items: center;
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .dantawow-article-info .dantawow-page-title img {
-      height: 1em;
-      object-fit: contain;
-      width: 1em;
-    }
-
-    .dantawow-article-info-meta {
-      font-size: 13px;
-      gap: 12px 18px;
-      margin-bottom: 12px;
-    }
-
-    .dantawow-article-info-meta a,
     .dantawow-archive-category {
       color: var(--dt-berry) !important;
     }
@@ -978,6 +942,71 @@ export const Style = () => (
       margin: 48px -28px 0;
     }
 
+    .dantawow-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 26px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .dantawow-footer-nav a:hover,
+    .dantawow-archive-more a:hover,
+    .dantawow-column a:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .dantawow-archive-more {
+      font-size: 14px;
+      margin: 34px 0 0;
+      text-align: center;
+    }
+
+    .dantawow-archive-more a {
+      color: var(--dt-brown);
+      display: inline-block;
+      padding: 10px 16px;
+    }
+
+    .dantawow-columns {
+      display: grid;
+      gap: 40px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dantawow-column h3 {
+      font-family: Georgia, 'Noto Serif SC', serif;
+      font-size: 21px;
+      font-weight: 400;
+      margin: 0 0 8px;
+    }
+
+    .dantawow-column h3 span {
+      color: var(--dt-moss);
+      font-size: 16px;
+    }
+
+    .dantawow-column ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dantawow-column li {
+      border-top: 1px solid var(--dt-line);
+      display: grid;
+      font-size: 15px;
+      gap: 5px;
+      line-height: 1.6;
+      padding: 13px 0;
+    }
+
+    .dantawow-column time {
+      color: var(--dt-muted);
+      font-size: 12px;
+    }
+
     .dantawow-favorites {
       display: grid;
       gap: 14px;
@@ -1038,6 +1067,198 @@ export const Style = () => (
       max-width: 760px;
     }
 
+    .dantawow-post-body {
+      min-width: 0;
+    }
+
+    .dantawow-article-hero {
+      align-items: center;
+      color: #fffaf0;
+      display: flex;
+      justify-content: center;
+      margin-left: calc(50% - 50vw);
+      min-height: 384px;
+      overflow: hidden;
+      padding: 48px 28px;
+      position: relative;
+      width: 100vw;
+    }
+
+    .dantawow-article-hero--brown {
+      background: #76543b;
+    }
+
+    .dantawow-article-hero--moss {
+      background: #5b664b;
+    }
+
+    .dantawow-article-hero > img {
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .dantawow-article-hero-shade {
+      background: rgba(28, 21, 16, 0.62);
+      inset: 0;
+      position: absolute;
+    }
+
+    .dantawow-article-hero-copy {
+      max-width: 900px;
+      position: relative;
+      text-align: center;
+      text-shadow: 0 1px 8px #1c151099;
+    }
+
+    .dantawow-article-hero-category {
+      border: 1px solid #fffaf0cc;
+      border-radius: 3px;
+      display: inline-block;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+    }
+
+    .dantawow-article-hero h1 {
+      font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 500;
+      line-height: 1.35;
+      margin: 20px 0 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .dantawow-article-hero h1 img {
+      display: inline-block;
+      height: 1em;
+      width: 1em;
+    }
+
+    .dantawow-article-hero-meta,
+    .dantawow-article-hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      font-size: 13px;
+      gap: 6px 18px;
+      justify-content: center;
+    }
+
+    .dantawow-article-hero-tags {
+      font-size: 12px;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .dantawow-article-hero-tags a {
+      background: #fffaf02e;
+      border-radius: 100px;
+      padding: 3px 11px;
+    }
+
+    .dantawow-article-hero a:hover {
+      background: #fffaf04d;
+    }
+
+    .dantawow-toc {
+      display: none;
+    }
+
+    .dantawow-toc-mobile {
+      border: 1px solid var(--dt-line);
+      margin-bottom: 28px;
+      padding: 12px 16px;
+    }
+
+    .dantawow-toc-mobile summary {
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .dantawow-toc-mobile .dantawow-toc-list {
+      margin-top: 12px;
+    }
+
+    .dantawow-toc-list a {
+      border-left: 2px solid var(--dt-line);
+      color: var(--dt-muted);
+      display: block;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 5px 0;
+    }
+
+    .dantawow-toc-list a:hover {
+      color: var(--dt-ink);
+    }
+
+    .dantawow-toc-list a[aria-current] {
+      border-left-color: var(--dt-moss);
+      color: var(--dt-ink);
+      font-weight: 600;
+    }
+
+    @media (min-width: 1024px) {
+      .dantawow-post.has-toc {
+        display: grid;
+        gap: 56px;
+        grid-template-columns: minmax(0, 760px) 260px;
+        justify-content: space-between;
+        max-width: none;
+      }
+
+      .has-toc .dantawow-post-body {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .dantawow-toc-mobile {
+        display: none;
+      }
+
+      .dantawow-toc {
+        align-self: start;
+        display: block;
+        grid-column: 2;
+        grid-row: 1;
+        position: sticky;
+        top: 32px;
+      }
+
+      .dantawow-toc .dantawow-toc-list {
+        max-height: calc(100vh - 140px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        position: relative;
+        scrollbar-width: thin;
+      }
+    }
+
+    .dantawow-toc-title {
+      display: flex;
+      font-size: 14px;
+      justify-content: space-between;
+      margin: 0 0 10px;
+    }
+
+    .dantawow-toc-title span {
+      color: var(--dt-muted);
+      font-size: 12px;
+    }
+
+    .dantawow-toc-progress {
+      background: var(--dt-line);
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .dantawow-toc-progress span {
+      background: var(--dt-moss);
+      display: block;
+      height: 100%;
+    }
+
     .dantawow-not-found {
       align-items: center;
       display: flex;
@@ -1060,6 +1281,12 @@ export const Style = () => (
       margin: 0;
     }
 
+    @media (max-width: 960px) {
+      .dantawow-gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 700px) {
       .dantawow-shell {
         padding: 0 18px;
@@ -1078,13 +1305,6 @@ export const Style = () => (
         width: 29px;
       }
 
-      .dantawow-nav {
-        flex-wrap: wrap;
-        gap: 8px 14px;
-        font-size: 12px;
-        justify-content: flex-end;
-      }
-
       .dantawow-main {
         padding: 48px 0 68px;
       }
@@ -1099,9 +1319,8 @@ export const Style = () => (
 
       .dantawow-house-artboard {
         aspect-ratio: var(--house-mobile-aspect-ratio);
-        height: auto;
-        max-width: 100%;
-        width: 100%;
+        width: min(100%, calc(85vh * (var(--house-mobile-aspect-ratio))));
+        width: min(100%, calc(85svh * (var(--house-mobile-aspect-ratio))));
       }
 
       .dantawow-house-snow-canvas {
@@ -1152,12 +1371,8 @@ export const Style = () => (
       }
 
       .dantawow-gallery {
-        gap: 8px;
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .dantawow-photo:nth-child(4n + 2) .dantawow-photo-image {
-        aspect-ratio: 4 / 3;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .dantawow-photo figcaption {
@@ -1174,6 +1389,12 @@ export const Style = () => (
         margin: 36px -18px 0;
       }
 
+      .dantawow-article-hero {
+        min-height: 300px;
+        padding: 36px 20px;
+      }
+
+      .dantawow-columns,
       .dantawow-favorites {
         grid-template-columns: 1fr;
       }

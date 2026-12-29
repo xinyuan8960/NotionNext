@@ -10,10 +10,14 @@ import NotionPage from '@/components/NotionPage'
 import PoweredBy from '@/components/PoweredBy'
 import ShareBar from '@/components/ShareBar'
 import { siteConfig } from '@/lib/config'
+import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
+import ArticleHero from './ArticleHero'
+import ArticleToc from './ArticleToc'
 import CONFIG from './config'
 import gallery from './gallery.json'
 import HouseHero from './HouseHero'
+import { formatPublishDate, getCategoryColumns } from './posts'
 import { Style } from './style'
 
 const getSiteTitle = (siteInfo, notionConfig) =>
@@ -58,74 +62,36 @@ const EggTartMark = () => (
   </svg>
 )
 
-const SiteHeader = ({ siteTitle, customMenu = [] }) => {
-  const menuItems = Array.isArray(customMenu) ? customMenu : []
+// 首页由 Hero 标题承担品牌入口，其他页面只留这一行：点蛋挞进关于，点标题回首页
+const HERO_ROUTES = ['/', '/dantawow-preview']
 
-  return (
-    <header className='dantawow-header'>
-      <SmartLink href='/' className='dantawow-brand' prefetch={false}>
-        <EggTartMark />
-        <span>{siteTitle}</span>
-      </SmartLink>
-      <nav aria-label='主导航' className='dantawow-nav'>
-        <SmartLink href='/archive' prefetch={false}>
-          文章
-        </SmartLink>
-        <SmartLink href='/about' prefetch={false}>
-          关于
-        </SmartLink>
-        <a href={CONFIG.DANTAWOW_XIAOHONGSHU} target='_blank' rel='noreferrer'>
-          小红书
-        </a>
-        {menuItems.map((item, index) => {
-          const label = item.name || item.title
-          const subMenus = Array.isArray(item.subMenus) ? item.subMenus : []
-          if (!label) return null
+const SiteHeader = ({ siteTitle }) => (
+  <header className='dantawow-header'>
+    <SmartLink href='/about' aria-label='蛋挞：前往关于页' prefetch={false}>
+      <EggTartMark />
+    </SmartLink>
+    <SmartLink href='/' className='dantawow-brand' prefetch={false}>
+      {siteTitle}
+    </SmartLink>
+  </header>
+)
 
-          if (subMenus.length) {
-            return (
-              <details
-                className='dantawow-menu-group'
-                key={item.id || `${label}-${index}`}
-              >
-                <summary>{label}</summary>
-                <div className='dantawow-menu-submenu'>
-                  {subMenus.map(
-                    (subMenu, subIndex) =>
-                      subMenu.href &&
-                      (subMenu.name || subMenu.title) && (
-                        <SmartLink
-                          href={subMenu.href}
-                          target={item.target}
-                          key={
-                            subMenu.id || subMenu.href || `${label}-${subIndex}`
-                          }
-                          prefetch={false}
-                        >
-                          {subMenu.name || subMenu.title}
-                        </SmartLink>
-                      )
-                  )}
-                </div>
-              </details>
-            )
-          }
-
-          return item.href ? (
-            <SmartLink
-              href={item.href}
-              target={item.target}
-              key={item.id || item.href || `${label}-${index}`}
-              prefetch={false}
-            >
-              {label}
-            </SmartLink>
-          ) : null
-        })}
-      </nav>
-    </header>
-  )
-}
+const FooterNav = () => (
+  <nav aria-label='页脚导航' className='dantawow-footer-nav'>
+    <a href={CONFIG.DANTAWOW_XIAOHONGSHU} target='_blank' rel='noreferrer'>
+      小红书
+    </a>
+    <SmartLink href='/archive' prefetch={false}>
+      归档
+    </SmartLink>
+    <SmartLink href='/category' prefetch={false}>
+      分类
+    </SmartLink>
+    <SmartLink href='/tag' prefetch={false}>
+      标签索引
+    </SmartLink>
+  </nav>
+)
 
 // 沿用旧站（hexo 主题）的页脚内容与样式，文案均来自 Notion Config / 站点配置
 const SiteFooter = ({ siteTitle, notionConfig }) => {
@@ -137,6 +103,7 @@ const SiteFooter = ({ siteTitle, notionConfig }) => {
 
   return (
     <footer className='dantawow-footer bg-hexo-light-gray dark:bg-black text-gray-600 dark:text-gray-100 text-center text-sm leading-6 p-6'>
+      <FooterNav />
       <i className='fas fa-copyright' /> {copyrightDate}
       <i className='mx-1 animate-pulse fas fa-heart' />
       <a
@@ -165,13 +132,8 @@ const SiteFooter = ({ siteTitle, notionConfig }) => {
   )
 }
 
-const SiteFrame = ({
-  children,
-  siteInfo,
-  NOTION_CONFIG,
-  notice,
-  customMenu = []
-}) => {
+const SiteFrame = ({ children, siteInfo, NOTION_CONFIG, notice }) => {
+  const { pathname } = useRouter()
   const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
 
   return (
@@ -183,7 +145,7 @@ const SiteFrame = ({
       </Head>
       <Style />
       <div id='theme-dantawow' className='dantawow-shell'>
-        <SiteHeader siteTitle={siteTitle} customMenu={customMenu} />
+        {!HERO_ROUTES.includes(pathname) && <SiteHeader siteTitle={siteTitle} />}
         {children}
         {notice?.blockMap && (
           <section
@@ -217,16 +179,22 @@ const PhotoGallery = ({ photos }) => (
       <div className='dantawow-gallery'>
         {photos.map((photo, index) => (
           <figure className='dantawow-photo' key={photo.src}>
-            <div className='dantawow-photo-image'>
+            <a
+              className='dantawow-photo-image'
+              href={photo.src}
+              target='_blank'
+              rel='noreferrer'
+              aria-label={`查看原图：${photo.alt || '摄影作品'}（新窗口）`}
+            >
               <Image
                 src={photo.src}
                 alt={photo.alt || '蛋挞窝收藏的摄影作品'}
                 fill
-                sizes='(max-width: 700px) 50vw, 33vw'
+                sizes='(max-width: 700px) 50vw, 20vw'
                 priority={index === 0}
                 unoptimized
               />
-            </div>
+            </a>
             {photo.caption && <figcaption>{photo.caption}</figcaption>}
           </figure>
         ))}
@@ -333,7 +301,8 @@ const ArticleList = ({
   title = '最近写下',
   eyebrow = 'JOURNAL',
   author,
-  emptyMessage = '新文章正在路上。'
+  emptyMessage = '新文章正在路上。',
+  archiveLinkAtEnd = false
 }) => (
   <section className='dantawow-section' aria-label={title}>
     <div className='dantawow-section-heading'>
@@ -341,13 +310,15 @@ const ArticleList = ({
         <p className='dantawow-eyebrow'>{eyebrow}</p>
         <h2>{title}</h2>
       </div>
-      <SmartLink
-        href='/archive'
-        className='dantawow-text-link'
-        prefetch={false}
-      >
-        所有文章 →
-      </SmartLink>
+      {!archiveLinkAtEnd && (
+        <SmartLink
+          href='/archive'
+          className='dantawow-text-link'
+          prefetch={false}
+        >
+          所有文章 →
+        </SmartLink>
+      )}
     </div>
     {posts.length ? (
       <div className='dantawow-article-list'>
@@ -358,24 +329,62 @@ const ArticleList = ({
     ) : (
       <p className='dantawow-empty-copy'>{emptyMessage}</p>
     )}
+    {archiveLinkAtEnd && (
+      <p className='dantawow-archive-more'>
+        <SmartLink href='/archive' prefetch={false}>
+          查看全部归档 →
+        </SmartLink>
+      </p>
+    )}
   </section>
 )
 
-const LayoutBase = ({
-  children,
-  siteInfo,
-  NOTION_CONFIG,
-  notice,
-  customMenu
-}) => (
+const LayoutBase = ({ children, siteInfo, NOTION_CONFIG, notice }) => (
   <SiteFrame
     siteInfo={siteInfo}
     NOTION_CONFIG={NOTION_CONFIG}
     notice={notice}
-    customMenu={customMenu}
   >
     {children}
   </SiteFrame>
+)
+
+const CategoryColumns = ({ columns }) => (
+  <section className='dantawow-section' aria-labelledby='categories-title'>
+    <div className='dantawow-section-heading'>
+      <div>
+        <p className='dantawow-eyebrow'>BROWSE BY THEME</p>
+        <h2 id='categories-title'>按分类浏览</h2>
+      </div>
+    </div>
+    <div className='dantawow-columns'>
+      {columns.map(({ name, posts }) => (
+        <div className='dantawow-column' key={name}>
+          <h3>
+            <SmartLink
+              href={`/category/${encodeURIComponent(name)}`}
+              prefetch={false}
+            >
+              {name} <span aria-hidden='true'>→</span>
+            </SmartLink>
+          </h3>
+          <ul>
+            {posts.map(post => (
+              <li key={post.id || post.href}>
+                <SmartLink href={getArticleHref(post)} prefetch={false}>
+                  <NotionIcon icon={post.pageIcon} />
+                  {post.title}
+                </SmartLink>
+                <time dateTime={formatPublishDate(post.publishDate)}>
+                  {formatPublishDate(post.publishDate)}
+                </time>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
 )
 
 const LayoutIndex = ({
@@ -389,9 +398,7 @@ const LayoutIndex = ({
 }) => {
   const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
   const tagline = getSiteTagline(siteInfo, NOTION_CONFIG)
-  const featuredPosts = (Array.isArray(allNavPages) ? allNavPages : []).filter(
-    post => post.ext?.featured === true
-  )
+  const categoryColumns = getCategoryColumns(allNavPages, categoryOptions)
   const favorites = getFavorites(NOTION_CONFIG)
   const author = getAuthorName(NOTION_CONFIG)
 
@@ -406,14 +413,14 @@ const LayoutIndex = ({
 
       <PhotoGallery photos={galleryPhotos} />
       {favorites.length > 0 && <FavoriteThings favorites={favorites} />}
+      {categoryColumns.length > 0 && (
+        <CategoryColumns columns={categoryColumns} />
+      )}
       <ArticleList
-        posts={featuredPosts}
-        title='精选文章'
-        eyebrow='SELECTED NOTES'
+        posts={latestPosts.slice(0, 5)}
         author={author}
-        emptyMessage='还没有标记为精选的文章。'
+        archiveLinkAtEnd
       />
-      <ArticleList posts={latestPosts.slice(0, 5)} author={author} />
     </main>
   )
 }
@@ -508,63 +515,13 @@ const LayoutTagIndex = ({ tagOptions = [] }) => (
   </main>
 )
 
-const ArticleInfo = ({ post, author }) => {
-  const articleDate = post?.publishDay || getArticleDate(post)
-  const lastEditedDate = post?.lastEditedDay || ''
-
-  return (
-    <header className='dantawow-article-info'>
-      <p className='dantawow-eyebrow'>{post?.category || 'FROM THE JOURNAL'}</p>
-      <h1 className='dantawow-page-title'>
-        <NotionIcon icon={post?.pageIcon} />
-        {post?.title}
-      </h1>
-      {post?.type !== 'Page' && (
-        <>
-          <div className='dantawow-article-info-meta'>
-            <span>作者：{author}</span>
-            {articleDate && (
-              <span>
-                发布于{' '}
-                <time dateTime={getArticleDate(post)}>{articleDate}</time>
-              </span>
-            )}
-            {post?.category && (
-              <SmartLink
-                href={`/category/${encodeURIComponent(post.category)}`}
-                prefetch={false}
-              >
-                {post.category}
-              </SmartLink>
-            )}
-            {lastEditedDate && <span>更新于 {lastEditedDate}</span>}
-          </div>
-          {post?.tags?.length > 0 && (
-            <div className='dantawow-article-tags' aria-label='文章标签'>
-              {post.tags.map(tag => (
-                <SmartLink
-                  href={`/tag/${encodeURIComponent(tag)}`}
-                  key={tag}
-                  prefetch={false}
-                >
-                  {tag}
-                </SmartLink>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </header>
-  )
-}
-
 const ArticleLock = ({ validPassword }) => {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const passwordRef = useRef(null)
 
   useEffect(() => {
-    passwordRef.current?.focus()
+    passwordRef.current?.focus({ preventScroll: true })
   }, [])
 
   const submitPassword = event => {
@@ -606,24 +563,33 @@ const ArticleLock = ({ validPassword }) => {
   )
 }
 
-const LayoutSlug = ({ post, lock, validPassword, NOTION_CONFIG }) => (
-  <main className='dantawow-main'>
-    <article className='dantawow-post'>
-      <ArticleInfo post={post} author={getAuthorName(NOTION_CONFIG)} />
-      {lock ? (
-        <ArticleLock validPassword={validPassword} />
-      ) : (
-        <>
-          <div id='article-wrapper'>
-            <NotionPage post={post} />
-          </div>
-          <ShareBar post={post} />
-          <Comment frontMatter={post} validPassword={validPassword} />
-        </>
-      )}
-    </article>
-  </main>
-)
+const LayoutSlug = ({ post, lock, validPassword }) => {
+  const toc = !lock && Array.isArray(post?.toc) ? post.toc : []
+
+  return (
+    <>
+      <ArticleHero post={post} />
+      <main className='dantawow-main'>
+        <div className={`dantawow-post${toc.length ? ' has-toc' : ''}`}>
+          {toc.length > 0 && <ArticleToc toc={toc} key={post.id} />}
+          <article className='dantawow-post-body'>
+            {lock ? (
+              <ArticleLock validPassword={validPassword} />
+            ) : (
+              <>
+                <div id='article-wrapper'>
+                  <NotionPage post={post} />
+                </div>
+                <ShareBar post={post} />
+                <Comment frontMatter={post} validPassword={validPassword} />
+              </>
+            )}
+          </article>
+        </div>
+      </main>
+    </>
+  )
+}
 
 const Layout404 = () => (
   <main className='dantawow-main'>
