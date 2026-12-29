@@ -121,7 +121,7 @@ export const Style = () => (
      */
     .dantawow-house-artboard {
       --house-ratio: var(--house-aspect-ratio);
-      --house-focus-x: 50%;
+      --house-focus-x: 60%;
       --house-focus-y: 90%;
       aspect-ratio: var(--house-ratio);
       left: var(--house-focus-x);
@@ -1301,7 +1301,7 @@ export const Style = () => (
     }
 
     /* 竖屏用竖版插画；断点须与 HouseHero.js 的 PORTRAIT_QUERY 一致 */
-    @media (max-aspect-ratio: 13/15) {
+    @media (max-aspect-ratio: 1/1) {
       .dantawow-house-artboard {
         --house-ratio: var(--house-mobile-aspect-ratio);
         --house-focus-x: 55%;

@@ -7,7 +7,7 @@ import HouseSnow from './HouseSnow'
 import { useFireSound } from './useFireSound'
 
 // 横版与竖版插画的切换点：取两张图裁切量相等的宽高比，与 style.js 保持一致
-const PORTRAIT_QUERY = '(max-aspect-ratio: 13/15)'
+const PORTRAIT_QUERY = '(max-aspect-ratio: 1/1)'
 const HOTSPOT_GUIDE_ORDER = ['bookshelf', 'map', 'fireplace', 'camera', 'cat']
 
 const getHotspotStyle = area => ({
