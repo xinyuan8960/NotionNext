@@ -108,7 +108,7 @@ Notion Config 的读取路径：
 | 分类/标签 | 页面标题和文章列表反映当前筛选分类/标签。 | 索引页消费 `categoryOptions` / `tagOptions`；首页分类入口也消费 `categoryOptions`；分类列表页标题固定为“文章”。 | 分类页数据由核心过滤；Notion 分类改名后首页入口跟随选项变化。 |
 | 归档/搜索 | 归档按年月分组；搜索使用通用列表、搜索高亮或 Algolia。 | 归档页把 `archivePosts` 展平；搜索复用简化文章列表。 | 新主题没有保留月份分组和旧搜索结果强调等 UI。 |
 | 公告/侧栏 | 侧栏可显示公告、目录、广告等。 | 无公告/侧栏展示。 | `notice` props 未消费。 |
-| 图像 | 使用文章 Notion 封面及正文图片。 | Hero 由 `NEXT_PUBLIC_DANTAWOW_HERO_IMAGE_*` 配置；展柜读取 `gallery.json`。 | 展柜图片不是从 Notion 文章字段自动读取。 |
+| 图像 | 使用文章 Notion 封面及正文图片。 | Hero 由 `NEXT_PUBLIC_DANTAWOW_HERO_IMAGE_*` 配置；照片墙读取 Notion Config `DANTAWOW_GALLERY` 指向的数据库，读不到时用 `gallery.json`。 | 照片墙图片不是从 Notion 文章字段自动读取，字段见运维手册。 |
 | 404 / favicon | 使用主题通用 404 和全局 favicon 配置。 | 404 是内联蛋挞 SVG 图标；主题固定引用 `/dantawow-favicon.svg`。 | 当前是图标点缀，不是独立蛋挞照片；`SEO` 仍会输出全局 favicon 配置。 |
 | 暗色 / SEO | 共享全局暗色和 SEO。 | CSS 使用独立浅/深色变量；SEO仍由公共组件处理。 | `SiteFrame` 另设 title/favicon，需在真实页面检查与公共 SEO Head 是否冲突。 |
 

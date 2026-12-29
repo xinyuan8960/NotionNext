@@ -70,6 +70,22 @@
 
 R2 上的旧图不会自动删除。删除前先确认地址已不在 `notion-images.json` 里。
 
+## 照片墙
+
+照片墙读取 Notion Config 里 `DANTAWOW_GALLERY` 指向的页面，页面里放一个数据库。增删、改文案、换顺序都在 Notion 里做，不用重新部署。
+
+| 列名 | 类型 | 说明 |
+| --- | --- | --- |
+| 画面描述 | 标题 | 图片的替代文字，不显示在照片下方 |
+| 图片URL | URL | `https://` 开头的图片地址，用 `https://img.dantawow.com/…`。不要用 Notion 里上传的图片，链接会过期 |
+| 文案 | 文本 | 照片下方的一句话，可留空 |
+| 排序 | 数字 | 小的在前，留空排最后 |
+| 是否上墙 | 复选框 | 勾选才显示 |
+
+- `DANTAWOW_GALLERY` 填页面链接的纯文本，不要粘贴成页面提及。
+- 数据库的第一个视图不要加筛选。
+- 没有配置、读取失败或没有可用照片时，显示 `themes/dantawow/gallery.json`。
+
 ## 在 Notion Config 改了 `LINK` 之后
 
 - `sitemap.xml` 会随页面更新自动换成新域名。
@@ -79,7 +95,7 @@ R2 上的旧图不会自动删除。删除前先确认地址已不在 `notion-im
 ## 上线前待办
 
 - [x] `LINK` 改为 `https://www.dantawow.com`
-- [ ] 更换 `BLOG_FAVICON`：当前的第三方图标地址证书无效，浏览器加载失败
+- [x] `BLOG_FAVICON` 改为 `/dantawow-favicon.svg`（图标文件随改版一起上线，部署 Production 后正式站才会显示）
 - [ ] 换上 4 张无水印照片
 - [ ] 填写 5 句照片文案和收藏区文案
 - [ ] 调整两篇文章的分类：Credit Risk Modeling、如何写好 Prompt

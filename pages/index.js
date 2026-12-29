@@ -10,6 +10,10 @@ import { generateRobotsTxt } from '@/lib/utils/robots.txt'
 import { generateRss, shouldGenerateRssForLocale } from '@/lib/utils/rss'
 import { generateSitemapXml } from '@/lib/utils/sitemap.xml'
 import { DynamicLayout } from '@/themes/theme'
+import {
+  getGalleryPageId,
+  parseGalleryPhotos
+} from '@/themes/dantawow/galleryData'
 import { generateRedirectJson } from '@/lib/utils/redirect'
 import { checkDataFromAlgolia } from '@/lib/plugins/algolia'
 import pLimit from 'p-limit'
@@ -98,6 +102,17 @@ export async function getStaticProps(req) {
       )
     )
   }
+  // 蛋挞窝照片墙：读不到可用照片时不传，主题改用 gallery.json
+  if (siteConfig('THEME', BLOG.THEME, props?.NOTION_CONFIG) === 'dantawow') {
+    const galleryPageId = getGalleryPageId(props?.NOTION_CONFIG)
+    if (galleryPageId) {
+      const galleryPhotos = parseGalleryPhotos(
+        await getPostBlocks(galleryPageId, 'dantawow-gallery')
+      )
+      if (galleryPhotos.length) props.galleryPhotos = galleryPhotos
+    }
+  }
+
   const isBuildLifecycle = ['build', 'export'].includes(
     process.env.npm_lifecycle_event
   )
