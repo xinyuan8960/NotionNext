@@ -96,8 +96,9 @@ R2 上的旧图不会自动删除。删除前先确认地址已不在 `notion-im
 
 - [x] `LINK` 改为 `https://www.dantawow.com`
 - [x] `BLOG_FAVICON` 改为 `/dantawow-favicon.svg`（图标文件随改版一起上线，部署 Production 后正式站才会显示）
-- [ ] 换上 4 张无水印照片
-- [ ] 填写 5 句照片文案和收藏区文案
+- [x] 照片墙 5 张照片定稿（保留相机水印）
+- [x] 照片文案改在 Notion 填写，兜底文案已同步
+- [ ] 填写收藏区文案
 - [ ] 调整两篇文章的分类：Credit Risk Modeling、如何写好 Prompt
 - [ ] 用真 iPhone 确认火焰声
 - [ ] 以上完成并确认后部署 Production，再复查正式站的 robots 和 RSS 域名
