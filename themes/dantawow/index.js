@@ -17,7 +17,7 @@ import ArticleToc from './ArticleToc'
 import CONFIG from './config'
 import gallery from './gallery.json'
 import HouseHero from './HouseHero'
-import { formatPublishDate, getCategoryColumns } from './posts'
+import { formatPublishDate, getCategoryColumns, getRecentPosts } from './posts'
 import { Style } from './style'
 
 const getSiteTitle = (siteInfo, notionConfig) =>
@@ -145,7 +145,9 @@ const SiteFrame = ({ children, siteInfo, NOTION_CONFIG, notice }) => {
       </Head>
       <Style />
       <div id='theme-dantawow' className='dantawow-shell'>
-        {!HERO_ROUTES.includes(pathname) && <SiteHeader siteTitle={siteTitle} />}
+        {!HERO_ROUTES.includes(pathname) && (
+          <SiteHeader siteTitle={siteTitle} />
+        )}
         {children}
         {notice?.blockMap && (
           <section
@@ -340,11 +342,7 @@ const ArticleList = ({
 )
 
 const LayoutBase = ({ children, siteInfo, NOTION_CONFIG, notice }) => (
-  <SiteFrame
-    siteInfo={siteInfo}
-    NOTION_CONFIG={NOTION_CONFIG}
-    notice={notice}
-  >
+  <SiteFrame siteInfo={siteInfo} NOTION_CONFIG={NOTION_CONFIG} notice={notice}>
     {children}
   </SiteFrame>
 )
@@ -388,7 +386,6 @@ const CategoryColumns = ({ columns }) => (
 )
 
 const LayoutIndex = ({
-  latestPosts = [],
   allNavPages = [],
   categoryOptions = [],
   siteInfo,
@@ -417,7 +414,7 @@ const LayoutIndex = ({
         <CategoryColumns columns={categoryColumns} />
       )}
       <ArticleList
-        posts={latestPosts.slice(0, 5)}
+        posts={getRecentPosts(allNavPages)}
         author={author}
         archiveLinkAtEnd
       />

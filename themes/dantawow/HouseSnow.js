@@ -35,7 +35,7 @@ const createParticles = (count, width, height) => {
   })
 }
 
-export default function HouseSnow({ desktopArea, mobileArea }) {
+export default function HouseSnow({ desktopArea, mobileArea, portraitQuery }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
     if (!canvas || !context) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const mobileScreen = window.matchMedia('(max-width: 700px)')
+    const portrait = window.matchMedia(portraitQuery)
     let width = 0
     let height = 0
     let particles = []
@@ -61,7 +61,7 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
       context.beginPath()
       tracePanes(
         context,
-        mobileScreen.matches ? mobileArea : desktopArea,
+        portrait.matches ? mobileArea : desktopArea,
         width,
         height
       )
@@ -93,7 +93,7 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
       canvas.width = Math.round(width * pixelRatio)
       canvas.height = Math.round(height * pixelRatio)
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-      particles = createParticles(mobileScreen.matches ? 40 : 80, width, height)
+      particles = createParticles(portrait.matches ? 40 : 80, width, height)
       startTime = 0
       draw(performance.now())
     }
@@ -122,7 +122,7 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(canvas)
     reducedMotion.addEventListener('change', updateMotion)
-    mobileScreen.addEventListener('change', resize)
+    portrait.addEventListener('change', resize)
     resize()
     if (!reducedMotion.matches) {
       frame = requestAnimationFrame(animate)
@@ -132,9 +132,9 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
       stopAnimation()
       resizeObserver.disconnect()
       reducedMotion.removeEventListener('change', updateMotion)
-      mobileScreen.removeEventListener('change', resize)
+      portrait.removeEventListener('change', resize)
     }
-  }, [desktopArea, mobileArea])
+  }, [desktopArea, mobileArea, portraitQuery])
 
   return (
     <canvas

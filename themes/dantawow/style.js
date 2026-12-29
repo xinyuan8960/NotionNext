@@ -90,26 +90,15 @@ export const Style = () => (
       overflow: hidden;
       position: relative;
       width: 100vw;
-      background: #101a3a;
+      height: 100vh;
+      height: 100svh;
+      background: #2b1d14;
     }
 
-    .dantawow-house-backdrop-picture,
     .dantawow-house-art-picture {
       display: block;
       inset: 0;
       position: absolute;
-    }
-
-    .dantawow-house-backdrop-picture {
-      z-index: 0;
-    }
-
-    .dantawow-house-backdrop-picture .dantawow-house-image {
-      filter: blur(48px) brightness(0.5);
-      inset: 0;
-      object-fit: cover;
-      opacity: 0.3;
-      transform: scale(1.15);
     }
 
     .dantawow-house-night-veil {
@@ -120,66 +109,52 @@ export const Style = () => (
       transition: opacity 800ms ease;
     }
 
-    .dantawow-house-night-veil--backdrop {
-      inset: 0;
-      z-index: 1;
-    }
-
-    .dantawow-house-hero.is-fire-off .dantawow-house-night-veil--backdrop,
     .dantawow-house-hero.is-fire-off .dantawow-house-night-veil--artboard {
       opacity: 1;
     }
 
-    .dantawow-house-stage {
-      height: auto;
-      position: relative;
-      z-index: 2;
-    }
-
+    /*
+     * 画板始终保持插画原比例，并放大到盖满视口（等同 object-fit: cover），
+     * 超出部分由 Hero 裁掉。热点、雪花、火光都是画板内的百分比坐标，
+     * 随画板一起缩放平移，无需为裁切另算位置。
+     * --house-focus-x / y 等同 object-position，决定裁切时优先保留哪一侧。
+     */
     .dantawow-house-artboard {
-      aspect-ratio: var(--house-aspect-ratio);
-      background: #101a3a;
-      box-shadow: 0 0 90px 10px #060b1ecc;
-      margin: 0 auto;
-      overflow: hidden;
-      position: relative;
-      /* 高度封顶 85vh，宽度按比例收窄，整图始终完整可见 */
-      width: min(100%, calc(85vh * (var(--house-aspect-ratio))));
-      width: min(100%, calc(85svh * (var(--house-aspect-ratio))));
+      --house-ratio: var(--house-aspect-ratio);
+      --house-focus-x: 50%;
+      --house-focus-y: 90%;
+      aspect-ratio: var(--house-ratio);
+      left: var(--house-focus-x);
+      position: absolute;
+      top: var(--house-focus-y);
+      transform: translate(
+        calc(-1 * var(--house-focus-x)),
+        calc(-1 * var(--house-focus-y))
+      );
+      width: max(100vw, calc(100vh * (var(--house-ratio))));
+      width: max(100vw, calc(100svh * (var(--house-ratio))));
     }
 
-    /* 插画比屏幕窄、两侧露出夜色时，让左右画边渐隐进背景；不裁切画面 */
-    .dantawow-house-artboard::after {
-      background: linear-gradient(
-        90deg,
-        #161b31 0%,
-        #161b3100 7%,
-        #161b3100 93%,
-        #161b31 100%
-      );
+    /* 超宽屏上下裁得多，焦点上移，保住地图与猫 */
+    @media (min-aspect-ratio: 2/1) {
+      .dantawow-house-artboard {
+        --house-focus-y: 75%;
+      }
+    }
+
+    /* 标题压在画面上，顶部加一层暖褐渐变保证可读 */
+    .dantawow-house-hero::after {
+      background: linear-gradient(180deg, #1d120bb8 0%, #1d120b00 100%);
       content: '';
-      display: none;
-      inset: 0;
+      height: 130px;
+      inset: 0 0 auto;
       pointer-events: none;
       position: absolute;
       z-index: 2;
     }
 
-    @media (min-width: 701px) and (min-aspect-ratio: 115/100) {
-      .dantawow-house-artboard::after {
-        display: block;
-      }
-    }
-
-    @media (max-width: 700px) and (min-aspect-ratio: 49/100) {
-      .dantawow-house-artboard::after {
-        display: block;
-      }
-    }
-
     .dantawow-house-art-picture .dantawow-house-image {
-      object-fit: contain;
-      object-position: center;
+      object-fit: cover;
     }
 
     .dantawow-house-hotspots {
@@ -1281,6 +1256,41 @@ export const Style = () => (
       margin: 0;
     }
 
+    /* 超宽屏相机贴近底边，按钮移到左侧地毯上，不挡相机 */
+    @media (min-aspect-ratio: 2/1) {
+      .dantawow-house-scroll {
+        left: 14%;
+      }
+    }
+
+    /* 竖屏用竖版插画；断点须与 HouseHero.js 的 PORTRAIT_QUERY 一致 */
+    @media (max-aspect-ratio: 13/15) {
+      .dantawow-house-artboard {
+        --house-ratio: var(--house-mobile-aspect-ratio);
+        --house-focus-x: 55%;
+      }
+
+      .dantawow-house-snow-canvas {
+        height: var(--snow-mobile-height);
+        left: var(--snow-mobile-left);
+        top: var(--snow-mobile-top);
+        width: var(--snow-mobile-width);
+      }
+
+      .dantawow-house-hotspots--desktop {
+        display: none;
+      }
+
+      .dantawow-house-hotspots--mobile {
+        display: block;
+      }
+
+      /* 让开右下角的猫 */
+      .dantawow-house-scroll {
+        left: 32%;
+      }
+    }
+
     @media (max-width: 960px) {
       .dantawow-gallery {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1317,27 +1327,6 @@ export const Style = () => (
         margin-left: calc(50% - 50vw);
       }
 
-      .dantawow-house-artboard {
-        aspect-ratio: var(--house-mobile-aspect-ratio);
-        width: min(100%, calc(85vh * (var(--house-mobile-aspect-ratio))));
-        width: min(100%, calc(85svh * (var(--house-mobile-aspect-ratio))));
-      }
-
-      .dantawow-house-snow-canvas {
-        height: var(--snow-mobile-height);
-        left: var(--snow-mobile-left);
-        top: var(--snow-mobile-top);
-        width: var(--snow-mobile-width);
-      }
-
-      .dantawow-house-hotspots--desktop {
-        display: none;
-      }
-
-      .dantawow-house-hotspots--mobile {
-        display: block;
-      }
-
       .dantawow-house-copy {
         max-width: 94vw;
         top: 8px;
@@ -1363,7 +1352,6 @@ export const Style = () => (
       .dantawow-house-scroll {
         bottom: 12px;
         font-size: 10px;
-        left: 32%;
       }
 
       .dantawow-section {

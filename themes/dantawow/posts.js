@@ -11,13 +11,25 @@ export const formatPublishDate = publishDate => {
     : ''
 }
 
+const byPublishDateDesc = (a, b) =>
+  (Number(new Date(b.publishDate)) || 0) -
+  (Number(new Date(a.publishDate)) || 0)
+
+// 核心的 latestPosts 按最后编辑时间排序，首页「最近写下」改按发布日期，最新在前
+export const getRecentPosts = (allNavPages, limit = 5) =>
+  toList(allNavPages)
+    .filter(Boolean)
+    .sort(byPublishDateDesc)
+    .slice(0, limit)
+    .map(post => ({ ...post, publishDay: formatPublishDate(post.publishDate) }))
+
 export const getCategoryColumns = (allNavPages, categoryOptions, limit = 3) => {
   const names = toList(categoryOptions).map(option => option?.name)
   return HOME_CATEGORIES.filter(name => names.includes(name)).map(name => ({
     name,
     posts: toList(allNavPages)
       .filter(post => post?.category === name)
-      .sort((a, b) => (b.publishDate || 0) - (a.publishDate || 0))
+      .sort(byPublishDateDesc)
       .slice(0, limit)
   }))
 }

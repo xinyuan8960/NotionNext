@@ -6,6 +6,8 @@ import hotspots from './house-hotspots.json'
 import HouseSnow from './HouseSnow'
 import { useFireSound } from './useFireSound'
 
+// 横版与竖版插画的切换点：取两张图裁切量相等的宽高比，与 style.js 保持一致
+const PORTRAIT_QUERY = '(max-aspect-ratio: 13/15)'
 const HOTSPOT_GUIDE_ORDER = ['bookshelf', 'map', 'fireplace', 'camera', 'cat']
 
 const getHotspotStyle = area => ({
@@ -29,7 +31,7 @@ const ResponsiveImage = ({
   sizes
 }) => (
   <picture className={className}>
-    {mobileImage && <source media='(max-width: 700px)' srcSet={mobileImage} />}
+    {mobileImage && <source media={PORTRAIT_QUERY} srcSet={mobileImage} />}
     <Image
       src={desktopImage}
       alt={alt}
@@ -258,61 +260,49 @@ export default function HouseHero({
     >
       {desktopImage ? (
         <>
-          <ResponsiveImage
-            desktopImage={desktopImage}
-            mobileImage={mobileImage}
-            alt=''
-            sizes='100vw'
-            className='dantawow-house-backdrop-picture'
-          />
           <div
-            className='dantawow-house-night-veil dantawow-house-night-veil--backdrop'
-            aria-hidden='true'
-          />
-          <div className='dantawow-house-stage'>
+            className='dantawow-house-artboard'
+            style={{
+              '--house-aspect-ratio': desktopAspectRatio,
+              '--house-mobile-aspect-ratio': mobileAspectRatio
+            }}
+          >
+            <ResponsiveImage
+              desktopImage={desktopImage}
+              mobileImage={mobileImage}
+              alt={hotspots.alt}
+              sizes='100vw'
+              className='dantawow-house-art-picture'
+            />
             <div
-              className='dantawow-house-artboard'
-              style={{
-                '--house-aspect-ratio': desktopAspectRatio,
-                '--house-mobile-aspect-ratio': mobileAspectRatio
-              }}
-            >
-              <ResponsiveImage
-                desktopImage={desktopImage}
-                mobileImage={mobileImage}
-                alt={hotspots.alt}
-                sizes='(max-width: 700px) 100vw, 76vh'
-                className='dantawow-house-art-picture'
+              className='dantawow-house-night-veil dantawow-house-night-veil--artboard'
+              aria-hidden='true'
+            />
+            <HouseSnow
+              desktopArea={hotspots.hotspots.desktop.windowGlass}
+              mobileArea={hotspots.hotspots.mobile.windowGlass}
+              portraitQuery={PORTRAIT_QUERY}
+            />
+            <div className='dantawow-house-hotspots dantawow-house-hotspots--desktop'>
+              <RoomHotspots
+                layout={hotspots.hotspots.desktop}
+                categoryHotspots={categoryHotspots}
+                fireOn={fireOn}
+                onFireToggle={toggleFire}
+                guidingHotspot={guidingHotspot}
               />
-              <div
-                className='dantawow-house-night-veil dantawow-house-night-veil--artboard'
-                aria-hidden='true'
+            </div>
+            <div className='dantawow-house-hotspots dantawow-house-hotspots--mobile'>
+              <RoomHotspots
+                layout={hotspots.hotspots.mobile}
+                categoryHotspots={categoryHotspots}
+                fireOn={fireOn}
+                onFireToggle={toggleFire}
+                guidingHotspot={guidingHotspot}
               />
-              <HouseSnow
-                desktopArea={hotspots.hotspots.desktop.windowGlass}
-                mobileArea={hotspots.hotspots.mobile.windowGlass}
-              />
-              <div className='dantawow-house-hotspots dantawow-house-hotspots--desktop'>
-                <RoomHotspots
-                  layout={hotspots.hotspots.desktop}
-                  categoryHotspots={categoryHotspots}
-                  fireOn={fireOn}
-                  onFireToggle={toggleFire}
-                  guidingHotspot={guidingHotspot}
-                />
-              </div>
-              <div className='dantawow-house-hotspots dantawow-house-hotspots--mobile'>
-                <RoomHotspots
-                  layout={hotspots.hotspots.mobile}
-                  categoryHotspots={categoryHotspots}
-                  fireOn={fireOn}
-                  onFireToggle={toggleFire}
-                  guidingHotspot={guidingHotspot}
-                />
-              </div>
-              <HeroCopy siteTitle={siteTitle} tagline={tagline} />
             </div>
           </div>
+          <HeroCopy siteTitle={siteTitle} tagline={tagline} />
         </>
       ) : (
         <div className='dantawow-house-image-missing' role='status'>
