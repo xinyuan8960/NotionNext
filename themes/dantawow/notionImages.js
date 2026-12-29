@@ -3,7 +3,7 @@ import { getNotionFileId } from './notionFileId'
 
 /**
  * 已迁移到 R2 的 Notion 图片返回 R2 地址，其余原样返回。
- * 对照表由 migrate-notion-images.js 生成。
+ * 对照表由 .tools/migrate-notion-images.js 生成。
  */
 export const localizeImageUrl = (url, images = notionImages) =>
   images[getNotionFileId(url)] || url

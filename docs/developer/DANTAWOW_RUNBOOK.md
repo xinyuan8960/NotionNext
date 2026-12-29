@@ -9,6 +9,8 @@
 
 脚本把图片转成 WebP（最长边 2000px，去掉拍摄位置等信息）传到 R2，再把「Notion 图片 ID → R2 地址」写进 `themes/dantawow/notion-images.json`。页面显示时按这份对照表替换。Notion 里的内容不会被改动，表里没有的图片照旧走 Notion。
 
+脚本放在 `themes/dantawow/.tools/`。不要移到外层目录：`themes/` 下的普通文件都会被打进网页包，会导致部署失败。`.tools` 是隐藏目录，在访达里按 `Cmd + Shift + .` 才能看到。
+
 ### 什么时候跑
 
 - 发布了带图片的新文章
@@ -27,13 +29,13 @@
 2. 在仓库根目录试运行，看看会处理哪些图片。关键词是文章标题里的任意一段：
 
    ```bash
-   node themes/dantawow/migrate-notion-images.js 黄石 --dry-run
+   node themes/dantawow/.tools/migrate-notion-images.js 黄石 --dry-run
    ```
 
 3. 确认无误后正式运行：
 
    ```bash
-   node themes/dantawow/migrate-notion-images.js 黄石
+   node themes/dantawow/.tools/migrate-notion-images.js 黄石
    ```
 
    不写关键词就检查全部文章。已经迁过的图片会自动跳过，可以放心重复跑。

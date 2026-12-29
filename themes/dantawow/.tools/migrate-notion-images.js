@@ -3,7 +3,9 @@
  * 把文章里的 Notion 图片转成 WebP 传到 R2，并写入 notion-images.json。
  * 只处理对照表里没有的图片，可重复运行。用法见 docs/developer/DANTAWOW_RUNBOOK.md
  *
- *   node themes/dantawow/migrate-notion-images.js [关键词或路径] [--dry-run] [--site=网址]
+ * 放在 .tools/ 是因为 themes/ 下的普通文件都会被 webpack 打进网页包，点开头的目录除外。
+ *
+ *   node themes/dantawow/.tools/migrate-notion-images.js [关键词或路径] [--dry-run] [--site=网址]
  */
 const { execFileSync } = require('node:child_process')
 const crypto = require('node:crypto')
@@ -14,10 +16,10 @@ const sharp = require('sharp')
 const {
   createR2Client,
   readR2Config
-} = require('../../scripts/process-dantawow-images')
-const { getNotionFileId } = require('./notionFileId')
+} = require('../../../scripts/process-dantawow-images')
+const { getNotionFileId } = require('../notionFileId')
 
-const MANIFEST = path.join(__dirname, 'notion-images.json')
+const MANIFEST = path.join(__dirname, '../notion-images.json')
 const DEFAULT_SITE = 'https://www.dantawow.com'
 const EXTRA_PATHS = ['/about'] // 不在文章列表里、但主题固定链接到的页面
 const MAX_DIMENSION = 2000
@@ -269,7 +271,7 @@ const main = async () => {
 }
 
 if (require.main === module) {
-  require('@next/env').loadEnvConfig(path.join(__dirname, '../..'))
+  require('@next/env').loadEnvConfig(path.join(__dirname, '../../..'))
   main().catch(error => {
     console.error(`迁移失败：${error.message}`)
     process.exitCode = 1
