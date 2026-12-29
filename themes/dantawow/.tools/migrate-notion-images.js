@@ -105,6 +105,29 @@ const collectPageImages = post => {
   return images
 }
 
+// 相册等子页面不在文章列表里，而文章数据只带每个子页面开头的几张图，需要逐页再读
+const collectChildPages = post => {
+  const blocks = post?.blockMap?.block || {}
+  const collections = post?.blockMap?.collection || {}
+  const isInsidePost = value => {
+    const visited = new Set()
+    let parentId = value.parent_id
+    while (parentId && !visited.has(parentId)) {
+      if (parentId === post.id) return true
+      visited.add(parentId)
+      parentId = (blocks[parentId] || collections[parentId])?.value?.parent_id
+    }
+    return false
+  }
+  return Object.values(blocks)
+    .map(entry => entry?.value)
+    .filter(value => value?.type === 'page' && isInsidePost(value))
+    .map(value => ({
+      pathname: `/${value.id}`,
+      title: value.properties?.title?.map(([text]) => text).join('') || value.id
+    }))
+}
+
 const download = async url => {
   const response = await fetch(url, {
     // Notion 的图片代理会拒绝 Node 默认的请求标识
@@ -208,7 +231,8 @@ const main = async () => {
   let done = 0
 
   const processPage = async ({ pathname, title }) => {
-    let images = collectPageImages((await fetchPageProps(site, pathname)).post)
+    const { post } = await fetchPageProps(site, pathname)
+    let images = collectPageImages(post)
     const pending = [...images.keys()].filter(fileId => !manifest[fileId])
     console.log(
       `\n${title}：共 ${images.size} 张 Notion 图片，待迁移 ${pending.length} 张`
@@ -250,11 +274,20 @@ const main = async () => {
       })
     )
     if (upload && pending.length) writeManifest(manifest)
+    return collectChildPages(post)
   }
 
+  const queued = new Set(pages.map(({ pathname }) => pathname))
   for (const page of pages) {
     try {
-      await processPage(page)
+      for (const child of await processPage(page)) {
+        if (queued.has(child.pathname)) continue
+        queued.add(child.pathname)
+        pages.push({
+          pathname: child.pathname,
+          title: `${page.title} › ${child.title}`
+        })
+      }
     } catch (error) {
       failures.push(`${page.title}：${error.message}`)
       console.error(`${page.title}：${error.message}`)
