@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef } from 'react'
 import houseAudio from './house-audio.json'
 
-const { src, volume = 0.4, fadeSeconds = 1 } = houseAudio.fireplace || {}
+// loopStart / loopEnd（秒）：文件首尾各多留了一小段延续内容，只循环中间部分，
+// 避开压缩编码在文件两端补的静音。不填则整段循环。
+const {
+  src,
+  volume = 0.4,
+  fadeSeconds = 1,
+  loopStart = 0,
+  loopEnd = 0
+} = houseAudio.fireplace || {}
 
 // 用 Web Audio 而不是 <audio>：iOS 不允许脚本改 <audio> 音量，无法淡入淡出。
 // 代价是音频所在域名必须允许跨域读取（R2 桶需配置 CORS）。
@@ -58,8 +66,10 @@ const createFireSound = () => {
             source = context.createBufferSource()
             source.buffer = buffer
             source.loop = true
+            source.loopStart = loopStart
+            source.loopEnd = loopEnd
             source.connect(gain)
-            source.start()
+            source.start(0, loopStart)
           }
           fadeTo(volume)
         })

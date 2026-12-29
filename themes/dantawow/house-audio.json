@@ -1,7 +1,9 @@
 {
   "fireplace": {
-    "src": "https://img.dantawow.com/audio/fireplace-placeholder-c0dee978414a.m4a",
+    "src": "https://img.dantawow.com/audio/fireplace-94abb3cebf2e.m4a",
     "volume": 0.4,
-    "fadeSeconds": 1
+    "fadeSeconds": 1,
+    "loopStart": 0.25,
+    "loopEnd": 15.701292
   }
 }
