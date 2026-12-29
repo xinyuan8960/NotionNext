@@ -4,22 +4,27 @@ import SmartLink from '@/components/SmartLink'
 import Comment from '@/components/Comment'
 import NotionPage from '@/components/NotionPage'
 import ShareBar from '@/components/ShareBar'
-import { siteConfig } from '@/lib/config'
+import { useGlobal } from '@/lib/global'
 import CONFIG from './config'
 import gallery from './gallery.json'
 import HouseHero from './HouseHero'
 import { Style } from './style'
 
-const categories = [
-  { name: '摄影', note: '光线、颜色与路过的瞬间' },
-  { name: '游记', note: '把走过的地方重新打开' },
-  { name: '随笔', note: '一些慢慢想清楚的事' }
-]
+const getSiteTitle = (siteInfo, notionConfig) =>
+  [notionConfig?.TITLE, siteInfo?.title].find(
+    value =>
+      typeof value === 'string' &&
+      value.trim() &&
+      value !== 'NotionNext BLOG'
+  ) || '蛋挞窝'
 
-const getSiteTitle = () => {
-  const title = siteConfig('TITLE')
-  return title && title !== 'NotionNext BLOG' ? title : '蛋挞窝'
-}
+const getSiteTagline = (siteInfo, notionConfig) =>
+  [
+    notionConfig?.DANTAWOW_TAGLINE,
+    notionConfig?.DESCRIPTION,
+    siteInfo?.description
+  ].find(value => typeof value === 'string' && value.trim()) ||
+  CONFIG.DANTAWOW_TAGLINE
 
 const EggTartMark = () => (
   <svg
@@ -49,8 +54,7 @@ const EggTartMark = () => (
   </svg>
 )
 
-const SiteHeader = () => {
-  const siteTitle = getSiteTitle()
+const SiteHeader = ({ siteTitle }) => {
   return (
     <header className='dantawow-header'>
       <SmartLink href='/' className='dantawow-brand' prefetch={false}>
@@ -72,8 +76,7 @@ const SiteHeader = () => {
   )
 }
 
-const SiteFooter = () => {
-  const siteTitle = getSiteTitle()
+const SiteFooter = ({ siteTitle }) => {
   return (
     <footer className='dantawow-footer'>
       <div className='dantawow-footer-note'>
@@ -90,21 +93,26 @@ const SiteFooter = () => {
   )
 }
 
-const SiteFrame = ({ children }) => (
-  <>
-    <Head>
-      <title>{getSiteTitle()}</title>
-      <link rel='icon' href='/dantawow-favicon.svg' type='image/svg+xml' />
-      <meta name='theme-color' content='#f8f7f2' />
-    </Head>
-    <Style />
-    <div id='theme-dantawow' className='dantawow-shell'>
-      <SiteHeader />
-      {children}
-      <SiteFooter />
-    </div>
-  </>
-)
+const SiteFrame = ({ children }) => {
+  const { siteInfo, NOTION_CONFIG } = useGlobal()
+  const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
+
+  return (
+    <>
+      <Head>
+        <title>{siteTitle}</title>
+        <link rel='icon' href='/dantawow-favicon.svg' type='image/svg+xml' />
+        <meta name='theme-color' content='#f8f7f2' />
+      </Head>
+      <Style />
+      <div id='theme-dantawow' className='dantawow-shell'>
+        <SiteHeader siteTitle={siteTitle} />
+        {children}
+        <SiteFooter siteTitle={siteTitle} />
+      </div>
+    </>
+  )
+}
 
 const PhotoGallery = ({ photos }) => (
   <section className='dantawow-section' aria-labelledby='gallery-title'>
@@ -241,10 +249,16 @@ const LayoutBase = ({ children }) => <SiteFrame>{children}</SiteFrame>
 const LayoutIndex = ({
   posts = [],
   latestPosts = [],
+  categoryOptions = [],
   galleryPhotos = gallery,
   heroImages = null
 }) => {
-  const siteTitle = getSiteTitle()
+  const { siteInfo, NOTION_CONFIG } = useGlobal()
+  const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
+  const tagline = getSiteTagline(siteInfo, NOTION_CONFIG)
+  const categories = categoryOptions.filter(
+    category => typeof category?.name === 'string' && category.name.trim()
+  )
   const heroPhoto =
     galleryPhotos.find(photo => photo.featured) || galleryPhotos[0]
   const featuredPosts = posts.slice(0, 3)
@@ -253,11 +267,7 @@ const LayoutIndex = ({
     <main className='dantawow-main dantawow-home'>
       <HouseHero
         siteTitle={siteTitle}
-        tagline={siteConfig(
-          'DANTAWOW_TAGLINE',
-          CONFIG.DANTAWOW_TAGLINE,
-          CONFIG
-        )}
+        tagline={tagline}
         heroImages={heroImages}
       />
 
@@ -266,12 +276,16 @@ const LayoutIndex = ({
           <SmartLink
             href={`/category/${encodeURIComponent(category.name)}`}
             className='dantawow-category'
-            key={category.name}
+            key={category.id || category.name}
             prefetch={false}
           >
-            <span className='dantawow-category-number'>0{index + 1}</span>
+            <span className='dantawow-category-number'>
+              {String(index + 1).padStart(2, '0')}
+            </span>
             <span className='dantawow-category-name'>{category.name}</span>
-            <span className='dantawow-category-note'>{category.note}</span>
+            <span className='dantawow-category-note'>
+              {category.count} 篇文章
+            </span>
             <span className='dantawow-category-arrow' aria-hidden='true'>
               ↗
             </span>

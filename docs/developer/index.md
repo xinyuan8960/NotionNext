@@ -22,6 +22,7 @@ NotionNext 文档不再把“站长教程”和“开发者文档”做成两个
 | 主题 | 文档 |
 | --- | --- |
 | 主题迁移 | [THEME_MIGRATION_GUIDE.zh-CN.md](./THEME_MIGRATION_GUIDE.zh-CN.md) · [THEME_MIGRATION_GUIDE.md](./THEME_MIGRATION_GUIDE.md) |
+| DantaWow 数据契约 | [DANTAWOW_NOTION_DATA_MAP.md](./DANTAWOW_NOTION_DATA_MAP.md) |
 | 主题实现长文 | [themes/](./themes/) |
 | 大改动 RFC | [rfc/](./rfc/) |
 
