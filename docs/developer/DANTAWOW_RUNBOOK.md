@@ -69,3 +69,19 @@
 | 某张图部署后不对 | 从 `notion-images.json` 删掉那一行再推送，会立刻恢复为 Notion 原图 |
 
 R2 上的旧图不会自动删除。删除前先确认地址已不在 `notion-images.json` 里。
+
+## 在 Notion Config 改了 `LINK` 之后
+
+- `sitemap.xml` 会随页面更新自动换成新域名。
+- `robots.txt` 和 RSS（`/rss/feed.xml`、`/rss/atom.xml`、`/rss/feed.json`）只在构建时生成，**必须重新部署**才会更新。
+- 部署后打开这几个地址，确认里面都是新域名。
+
+## 上线前待办
+
+- [x] `LINK` 改为 `https://www.dantawow.com`
+- [ ] 更换 `BLOG_FAVICON`：当前的第三方图标地址证书无效，浏览器加载失败
+- [ ] 换上 4 张无水印照片
+- [ ] 填写 5 句照片文案和收藏区文案
+- [ ] 调整两篇文章的分类：Credit Risk Modeling、如何写好 Prompt
+- [ ] 用真 iPhone 确认火焰声
+- [ ] 以上完成并确认后部署 Production，再复查正式站的 robots 和 RSS 域名
