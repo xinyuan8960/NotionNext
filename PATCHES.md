@@ -13,3 +13,4 @@ should remain isolated from upstream-owned implementation files.
 | `package.json`, `yarn.lock` | Run the local image pipeline and upload its output to R2.                                            | Add `images:dantawow` and `images:dantawow:hero` scripts, `@aws-sdk/client-s3`, and `@next/env`. |
 | `.env.example`              | Document DantaWow theme and local R2 upload variables.                                              | Commented examples only; no values. |
 | `docs/developer/README.md`, `docs/developer/index.md` | Make the DantaWow data map discoverable.                                 | One link each. |
+| `themes/theme.js` | The first server renders after a cold start returned empty HTML, which ISR then cached.   | Register the default theme's layouts at module load so Next.js preloads them; extract `getLayoutComponent` from `useLayoutByTheme`. |

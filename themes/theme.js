@@ -148,6 +148,34 @@ export const DynamicLayout = props => {
 }
 
 /**
+ * 取得（或创建并缓存）某主题的页面布局组件
+ */
+const getLayoutComponent = (themeName, layoutName) => {
+  const cacheKey = `${themeName}:${layoutName}`
+  if (layoutByThemeCache.has(cacheKey)) {
+    return layoutByThemeCache.get(cacheKey)
+  }
+
+  const loadLayout = () =>
+    import(`@/themes/${themeName}`).then(componentsSource => {
+      const Selected =
+        componentsSource[layoutName] || componentsSource.LayoutSlug
+      if (!Selected) {
+        throw new Error(
+          `[theme] Layout "${layoutName}" missing in themes/${themeName}`
+        )
+      }
+      return Selected
+    })
+  const layoutLoading = getLayoutLoading(themeName, layoutName)
+  const DynamicLayoutComponent = layoutLoading
+    ? dynamic(loadLayout, { ssr: true, loading: layoutLoading })
+    : dynamic(loadLayout, { ssr: true })
+  layoutByThemeCache.set(cacheKey, DynamicLayoutComponent)
+  return DynamicLayoutComponent
+}
+
+/**
  * 加载主题文件
  * @param {*} layoutName
  * @param {*} theme
@@ -156,31 +184,8 @@ export const DynamicLayout = props => {
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
-  const cacheKey = `${themeQuery}:${layoutName}`
-
-  if (layoutByThemeCache.has(cacheKey)) {
-    scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
-    return layoutByThemeCache.get(cacheKey)
-  }
-
-  const loadLayout = () =>
-    import(`@/themes/${themeQuery}`).then(componentsSource => {
-      const Selected =
-        componentsSource[layoutName] || componentsSource.LayoutSlug
-      if (!Selected) {
-        throw new Error(
-          `[theme] Layout "${layoutName}" missing in themes/${themeQuery}`
-        )
-      }
-      return Selected
-    })
-  const layoutLoading = getLayoutLoading(themeQuery, layoutName)
-  const DynamicLayoutComponent = layoutLoading
-    ? dynamic(loadLayout, { ssr: true, loading: layoutLoading })
-    : dynamic(loadLayout, { ssr: true })
-  layoutByThemeCache.set(cacheKey, DynamicLayoutComponent)
   scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
-  return DynamicLayoutComponent
+  return getLayoutComponent(themeQuery, layoutName)
 }
 
 /**
@@ -288,4 +293,15 @@ export const loadDarkModeFromLocalStorage = () => {
  */
 export const saveDarkModeToLocalStorage = newTheme => {
   localStorage.setItem('darkMode', newTheme)
+}
+
+// Next.js 在每次服务端渲染前，只预加载此前已登记的 dynamic 组件。
+// 布局若等到渲染时才登记，进程启动后的头几次渲染会输出空 HTML 并被 ISR 缓存，
+// 因此服务端在模块加载时就登记默认主题的全部布局。
+if (!isBrowser) {
+  const defaultTheme = normalizeThemeName(BLOG.THEME)
+  getBaseLayoutByTheme(defaultTheme)
+  new Set(Object.values(LAYOUT_MAPPINGS)).forEach(layoutName =>
+    getLayoutComponent(defaultTheme, layoutName)
+  )
 }
