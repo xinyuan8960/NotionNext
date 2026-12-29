@@ -9,3 +9,7 @@ should remain isolated from upstream-owned implementation files.
 | `middleware.ts`             | Keep previously shared category URLs working after Notion category names change.                    | 301 redirects for the four old category routes. |
 | `lib/db/SiteDataApi.js`     | Preserve successful Notion data behavior while keeping failed fetches render-safe.                   | Restore production handling for successful and cached data; retain empty-collection fallback for failed fetches. |
 | `pages/category/[category]/index.js` | Render category routes safely when Notion categories or posts are unavailable.             | Supply empty category and post collections to the category page. |
+| `pages/api/dantawow-preview-hero.js` | Serve local house artwork to the development preview; returns 404 outside development.       | Isolated DantaWow preview image endpoint. |
+| `package.json`, `yarn.lock` | Run the local image pipeline and upload its output to R2.                                            | Add `images:dantawow` and `images:dantawow:hero` scripts, `@aws-sdk/client-s3`, and `@next/env`. |
+| `.env.example`              | Document DantaWow theme and local R2 upload variables.                                              | Commented examples only; no values. |
+| `docs/developer/README.md`, `docs/developer/index.md` | Make the DantaWow data map discoverable.                                 | One link each. |

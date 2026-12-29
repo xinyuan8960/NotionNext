@@ -1,20 +1,16 @@
 import { useEffect, useRef } from 'react'
 
-const roundedRect = (context, x, y, width, height, radius) => {
-  context.moveTo(x + radius, y)
-  context.lineTo(x + width - radius, y)
-  context.quadraticCurveTo(x + width, y, x + width, y + radius)
-  context.lineTo(x + width, y + height - radius)
-  context.quadraticCurveTo(
-    x + width,
-    y + height,
-    x + width - radius,
-    y + height
-  )
-  context.lineTo(x + radius, y + height)
-  context.quadraticCurveTo(x, y + height, x, y + height - radius)
-  context.lineTo(x, y + radius)
-  context.quadraticCurveTo(x, y, x + radius, y)
+// panes 与 area 同用整幅插画的百分比坐标，这里换算到画布像素
+const tracePanes = (context, area, width, height) => {
+  area.panes.forEach(pane => {
+    pane.forEach(([x, y], index) => {
+      const pointX = ((x - area.x) / area.width) * width
+      const pointY = ((y - area.y) / area.height) * height
+      if (index === 0) context.moveTo(pointX, pointY)
+      else context.lineTo(pointX, pointY)
+    })
+    context.closePath()
+  })
 }
 
 const createParticles = (count, width, height) => {
@@ -62,24 +58,13 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
       context.clearRect(0, 0, width, height)
       context.save()
 
-      const horizontalGap = width * 0.075
-      const verticalGap = height * 0.075
-      const paneWidth = (width - horizontalGap) / 2
-      const paneHeight = (height - verticalGap) / 2
-      const radius = Math.min(paneWidth, paneHeight) * 0.025
       context.beginPath()
-      for (let row = 0; row < 2; row++) {
-        for (let column = 0; column < 2; column++) {
-          roundedRect(
-            context,
-            column * (paneWidth + horizontalGap),
-            row * (paneHeight + verticalGap),
-            paneWidth,
-            paneHeight,
-            radius
-          )
-        }
-      }
+      tracePanes(
+        context,
+        mobileScreen.matches ? mobileArea : desktopArea,
+        width,
+        height
+      )
       context.clip()
 
       const elapsed = reducedMotion.matches ? 0 : (timestamp - startTime) / 1000
@@ -149,7 +134,7 @@ export default function HouseSnow({ desktopArea, mobileArea }) {
       reducedMotion.removeEventListener('change', updateMotion)
       mobileScreen.removeEventListener('change', resize)
     }
-  }, [])
+  }, [desktopArea, mobileArea])
 
   return (
     <canvas

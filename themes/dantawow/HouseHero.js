@@ -104,7 +104,7 @@ const FireplaceHotspot = ({
       className={`dantawow-house-hotspot-indicator${
         guidingHotspot === 'fireplace' ? ' is-guiding' : ''
       }`}
-      style={getIndicatorStyle(area)}
+      style={getIndicatorStyle(area.indicator || area)}
       aria-hidden='true'
     >
       <span className='dantawow-house-hotspot-label'>
@@ -114,35 +114,42 @@ const FireplaceHotspot = ({
   </>
 )
 
-const RoomHotspots = ({ layout, fireOn, onFireToggle, guidingHotspot }) => (
+// 物件与分类的对应关系；分类是否存在以 Notion 的 categoryOptions 为准
+const CATEGORY_HOTSPOTS = [
+  { id: 'bookshelf', category: '随笔', object: '书架' },
+  { id: 'camera', category: '摄影', object: '茶几上的相机' },
+  { id: 'map', category: '游记', object: '墙上的地图' }
+]
+
+const getCategoryHotspots = categoryOptions => {
+  const names = (Array.isArray(categoryOptions) ? categoryOptions : []).map(
+    option => option?.name
+  )
+  // 没有任何分类数据（拉取失败或本地预览）时无从校验，保留全部热点
+  if (!names.length) return CATEGORY_HOTSPOTS
+  return CATEGORY_HOTSPOTS.filter(({ category }) => names.includes(category))
+}
+
+const RoomHotspots = ({
+  layout,
+  categoryHotspots,
+  fireOn,
+  onFireToggle,
+  guidingHotspot
+}) => (
   <>
-    <HotspotLink
-      id='bookshelf'
-      area={layout.bookshelf}
-      href='/category/%E9%9A%8F%E7%AC%94'
-      label='随笔'
-      className='dantawow-house-hotspot--bookshelf'
-      ariaLabel='书架：前往随笔'
-      guidingHotspot={guidingHotspot}
-    />
-    <HotspotLink
-      id='camera'
-      area={layout.camera}
-      href='/category/%E6%91%84%E5%BD%B1'
-      label='摄影'
-      className='dantawow-house-hotspot--camera'
-      ariaLabel='茶几上的相机：前往摄影'
-      guidingHotspot={guidingHotspot}
-    />
-    <HotspotLink
-      id='map'
-      area={layout.map}
-      href='/category/%E6%B8%B8%E8%AE%B0'
-      label='游记'
-      className='dantawow-house-hotspot--map'
-      ariaLabel='墙上的地图：前往游记'
-      guidingHotspot={guidingHotspot}
-    />
+    {categoryHotspots.map(({ id, category, object }) => (
+      <HotspotLink
+        key={id}
+        id={id}
+        area={layout[id]}
+        href={`/category/${encodeURIComponent(category)}`}
+        label={category}
+        className={`dantawow-house-hotspot--${id}`}
+        ariaLabel={`${object}：前往${category}`}
+        guidingHotspot={guidingHotspot}
+      />
+    ))}
     <HotspotLink
       id='cat'
       area={layout.cat}
@@ -170,7 +177,13 @@ const HeroCopy = ({ siteTitle, tagline }) => (
   </div>
 )
 
-export default function HouseHero({ siteTitle, tagline, heroImages }) {
+export default function HouseHero({
+  siteTitle,
+  tagline,
+  heroImages,
+  categoryOptions
+}) {
+  const categoryHotspots = getCategoryHotspots(categoryOptions)
   const [fireOn, setFireOn] = useState(true)
   const [guidingHotspot, setGuidingHotspot] = useState(null)
 
@@ -275,6 +288,7 @@ export default function HouseHero({ siteTitle, tagline, heroImages }) {
               <div className='dantawow-house-hotspots dantawow-house-hotspots--desktop'>
                 <RoomHotspots
                   layout={hotspots.hotspots.desktop}
+                  categoryHotspots={categoryHotspots}
                   fireOn={fireOn}
                   onFireToggle={() => setFireOn(current => !current)}
                   guidingHotspot={guidingHotspot}
@@ -283,6 +297,7 @@ export default function HouseHero({ siteTitle, tagline, heroImages }) {
               <div className='dantawow-house-hotspots dantawow-house-hotspots--mobile'>
                 <RoomHotspots
                   layout={hotspots.hotspots.mobile}
+                  categoryHotspots={categoryHotspots}
                   fireOn={fireOn}
                   onFireToggle={() => setFireOn(current => !current)}
                   guidingHotspot={guidingHotspot}
@@ -300,7 +315,7 @@ export default function HouseHero({ siteTitle, tagline, heroImages }) {
           <HeroCopy siteTitle={siteTitle} tagline={tagline} />
         </div>
       )}
-      <a className='dantawow-house-scroll' href='#things-i-love'>
+      <a className='dantawow-house-scroll' href='#gallery'>
         往下逛 <span aria-hidden='true'>↓</span>
       </a>
     </section>

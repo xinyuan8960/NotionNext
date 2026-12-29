@@ -33,7 +33,6 @@ export const Style = () => (
     }
 
     .dantawow-header,
-    .dantawow-footer,
     .dantawow-main {
       margin: 0 auto;
       max-width: 1160px;
@@ -48,9 +47,7 @@ export const Style = () => (
     }
 
     .dantawow-brand,
-    .dantawow-nav,
-    .dantawow-footer,
-    .dantawow-footer-note {
+    .dantawow-nav {
       align-items: center;
       display: flex;
     }
@@ -109,14 +106,12 @@ export const Style = () => (
     }
 
     .dantawow-nav a,
-    .dantawow-footer a,
     .dantawow-text-link {
       color: inherit;
       text-decoration: none;
     }
 
     .dantawow-nav a:hover,
-    .dantawow-footer a:hover,
     .dantawow-text-link:hover {
       color: var(--dt-berry);
     }
@@ -312,12 +307,9 @@ export const Style = () => (
     }
 
     .dantawow-house-fire-dim {
-      background: radial-gradient(
-        ellipse 42% 36% at 50% 50%,
-        rgba(20, 15, 10, 0.75) 0%,
-        rgba(20, 15, 10, 0.75) 62%,
-        transparent 100%
-      );
+      background: rgba(20, 14, 10, 0.88);
+      border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 85%);
       inset: 0;
       opacity: 0;
       pointer-events: none;
@@ -562,128 +554,6 @@ export const Style = () => (
       z-index: 3;
     }
 
-    .dantawow-feature-photo {
-      margin: 0 0 80px;
-      margin-left: calc(50% - 50vw);
-      width: 100vw;
-    }
-
-    .dantawow-feature-photo-frame {
-      background: #4a4138;
-      height: clamp(480px, 76vh, 740px);
-      overflow: hidden;
-      position: relative;
-      width: 100%;
-    }
-
-    .dantawow-feature-photo-frame > img {
-      height: 100%;
-      object-fit: cover;
-      object-position: center 34%;
-      width: 100%;
-    }
-
-    .dantawow-feature-photo-placeholder {
-      background:
-        radial-gradient(ellipse at 72% 35%, #aeb6ad 0 5%, transparent 5.5%),
-        linear-gradient(135deg, #6a786f 0 25%, #b7ad91 25% 62%, #465449 62%);
-      height: 100%;
-      width: 100%;
-    }
-
-    .dantawow-feature-photo-shade {
-      background: linear-gradient(
-        90deg,
-        #201b18b8 0%,
-        #201b1852 42%,
-        #201b1800 78%
-      );
-      inset: 0;
-      position: absolute;
-    }
-
-    .dantawow-feature-photo-copy {
-      color: #fffaf0;
-      left: max(36px, calc((100vw - 1160px) / 2));
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 1;
-    }
-
-    .dantawow-feature-photo-copy .dantawow-eyebrow {
-      color: #e9d5b2;
-      font-size: 11px;
-      margin-bottom: 20px;
-    }
-
-    .dantawow-feature-photo-copy h2 {
-      font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif;
-      font-size: clamp(56px, 8vw, 112px);
-      font-weight: 400;
-      letter-spacing: 0.04em;
-      line-height: 1.12;
-      margin: 0 0 25px -0.08em;
-      text-shadow: 0 3px 18px #1f171360;
-    }
-
-    .dantawow-berry-block {
-      background: var(--dt-berry);
-      color: #fffaf0;
-      display: inline-block;
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      padding: 10px 16px;
-    }
-
-    .dantawow-feature-photo-caption {
-      bottom: 28px;
-      color: #fffaf0;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      margin: 0;
-      max-width: min(420px, 45vw);
-      position: absolute;
-      right: max(32px, calc((100vw - 1160px) / 2));
-      text-align: right;
-      text-shadow: 0 1px 6px #1f1713;
-      z-index: 1;
-    }
-
-    .dantawow-favorites {
-      margin-top: 0;
-    }
-
-    .dantawow-favorites-placeholder {
-      align-items: center;
-      background: #eee4d1;
-      border: 1px solid var(--dt-line);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      min-height: 148px;
-      padding: 26px;
-      position: relative;
-    }
-
-    .dantawow-favorites-placeholder > span {
-      border: 1px solid #a88f70;
-      border-radius: 100px;
-      color: #67513c;
-      font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif;
-      font-size: 14px;
-      padding: 9px 15px;
-    }
-
-    .dantawow-favorites-placeholder > p {
-      color: var(--dt-muted);
-      flex-basis: 100%;
-      font-size: 12px;
-      margin: 4px 0 0;
-      text-align: center;
-    }
-
     .dantawow-eyebrow {
       color: var(--dt-moss);
       font-size: 11px;
@@ -780,58 +650,6 @@ export const Style = () => (
       left: 14px;
       padding: 7px 10px;
       position: absolute;
-    }
-
-    .dantawow-category-section {
-      border-bottom: 1px solid var(--dt-line);
-      border-top: 1px solid var(--dt-line);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin: 76px 0 90px;
-    }
-
-    .dantawow-category {
-      border-right: 1px solid var(--dt-line);
-      color: var(--dt-ink);
-      display: grid;
-      grid-template-columns: 1fr auto;
-      padding: 24px 22px 24px 0;
-      row-gap: 8px;
-      text-decoration: none;
-    }
-
-    .dantawow-category + .dantawow-category {
-      padding-left: 24px;
-    }
-
-    .dantawow-category:last-child {
-      border: 0;
-    }
-
-    .dantawow-category-number {
-      color: var(--dt-berry);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-    }
-
-    .dantawow-category-name {
-      font-family: Georgia, 'Noto Serif SC', serif;
-      font-size: 25px;
-      grid-column: 1;
-    }
-
-    .dantawow-category-note {
-      color: var(--dt-muted);
-      font-size: 12px;
-      grid-column: 1;
-    }
-
-    .dantawow-category-arrow {
-      align-self: center;
-      color: var(--dt-moss);
-      font-size: 20px;
-      grid-column: 2;
-      grid-row: 1 / span 3;
     }
 
     .dantawow-section {
@@ -1157,21 +975,35 @@ export const Style = () => (
     }
 
     .dantawow-footer {
-      border-top: 1px solid var(--dt-line);
+      margin: 48px -28px 0;
+    }
+
+    .dantawow-favorites {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dantawow-favorites li {
+      border: 1px solid var(--dt-line);
+      display: grid;
+      gap: 8px;
+      padding: 20px;
+    }
+
+    .dantawow-favorites strong {
+      font-family: Georgia, 'Songti SC', 'Noto Serif SC', serif;
+      font-size: 17px;
+      font-weight: 400;
+    }
+
+    .dantawow-favorites span {
       color: var(--dt-muted);
-      font-size: 12px;
-      gap: 24px;
-      justify-content: space-between;
-      min-height: 90px;
-    }
-
-    .dantawow-footer-note {
-      gap: 7px;
-    }
-
-    .dantawow-footer-note .dantawow-egg-mark {
-      height: 25px;
-      width: 25px;
+      font-size: 13px;
+      line-height: 1.7;
     }
 
     .dantawow-main > .dantawow-eyebrow {
@@ -1312,88 +1144,7 @@ export const Style = () => (
       .dantawow-house-scroll {
         bottom: 12px;
         font-size: 10px;
-      }
-
-      .dantawow-feature-photo {
-        margin-bottom: 54px;
-      }
-
-      .dantawow-feature-photo-frame {
-        height: min(76svh, 600px);
-        min-height: 460px;
-      }
-
-      .dantawow-feature-photo-frame > img {
-        object-position: center 32%;
-      }
-
-      .dantawow-feature-photo-shade {
-        background: linear-gradient(
-          180deg,
-          #201b1830 0%,
-          #201b186b 48%,
-          #201b18a6 100%
-        );
-      }
-
-      .dantawow-feature-photo-copy {
-        left: 22px;
-        top: 46%;
-      }
-
-      .dantawow-feature-photo-copy .dantawow-eyebrow {
-        font-size: 9px;
-        margin-bottom: 13px;
-      }
-
-      .dantawow-feature-photo-copy h2 {
-        font-size: clamp(47px, 14vw, 64px);
-        margin-bottom: 18px;
-      }
-
-      .dantawow-berry-block {
-        font-size: 10px;
-        padding: 8px 12px;
-      }
-
-      .dantawow-feature-photo-caption {
-        bottom: 18px;
-        font-size: 11px;
-        left: 20px;
-        max-width: calc(100% - 40px);
-        right: 20px;
-        text-align: left;
-      }
-
-      .dantawow-favorites-placeholder {
-        gap: 8px;
-        min-height: 170px;
-        padding: 22px 14px;
-      }
-
-      .dantawow-favorites-placeholder > span {
-        font-size: 12px;
-        padding: 8px 11px;
-      }
-
-      .dantawow-favorites-placeholder > p {
-        line-height: 1.7;
-      }
-
-      .dantawow-category-section {
-        grid-template-columns: 1fr;
-        margin: 54px 0 64px;
-      }
-
-      .dantawow-category,
-      .dantawow-category + .dantawow-category {
-        border-bottom: 1px solid var(--dt-line);
-        border-right: 0;
-        padding: 16px 4px;
-      }
-
-      .dantawow-category:last-child {
-        border-bottom: 0;
+        left: 32%;
       }
 
       .dantawow-section {
@@ -1420,11 +1171,11 @@ export const Style = () => (
       }
 
       .dantawow-footer {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 10px;
-        justify-content: center;
-        padding: 20px 0;
+        margin: 36px -18px 0;
+      }
+
+      .dantawow-favorites {
+        grid-template-columns: 1fr;
       }
     }
 

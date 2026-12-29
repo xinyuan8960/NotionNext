@@ -1,11 +1,15 @@
 import Head from 'next/head'
 import Image from 'next/image'
 import BLOG from '@/blog.config'
+import { BeiAnGongAn } from '@/components/BeiAnGongAn'
+import BeiAnSite from '@/components/BeiAnSite'
 import SmartLink from '@/components/SmartLink'
 import Comment from '@/components/Comment'
 import NotionIcon from '@/components/NotionIcon'
 import NotionPage from '@/components/NotionPage'
+import PoweredBy from '@/components/PoweredBy'
 import ShareBar from '@/components/ShareBar'
+import { siteConfig } from '@/lib/config'
 import { useEffect, useRef, useState } from 'react'
 import CONFIG from './config'
 import gallery from './gallery.json'
@@ -123,19 +127,40 @@ const SiteHeader = ({ siteTitle, customMenu = [] }) => {
   )
 }
 
-const SiteFooter = ({ siteTitle }) => {
+// 沿用旧站（hexo 主题）的页脚内容与样式，文案均来自 Notion Config / 站点配置
+const SiteFooter = ({ siteTitle, notionConfig }) => {
+  const currentYear = new Date().getFullYear()
+  const since = siteConfig('SINCE', null, notionConfig)
+  const bio = siteConfig('BIO', null, notionConfig)
+  const copyrightDate =
+    parseInt(since) < currentYear ? `${since}-${currentYear}` : currentYear
+
   return (
-    <footer className='dantawow-footer'>
-      <div className='dantawow-footer-note'>
-        <EggTartMark />
-        <span>蛋挞窝，因家里的猫蛋挞而得名。</span>
-      </div>
-      <a href={CONFIG.DANTAWOW_XIAOHONGSHU} target='_blank' rel='noreferrer'>
-        在小红书找到我
+    <footer className='dantawow-footer bg-hexo-light-gray dark:bg-black text-gray-600 dark:text-gray-100 text-center text-sm leading-6 p-6'>
+      <i className='fas fa-copyright' /> {copyrightDate}
+      <i className='mx-1 animate-pulse fas fa-heart' />
+      <a
+        href={siteConfig('LINK')}
+        className='underline font-bold dark:text-gray-300'
+      >
+        {getAuthorName(notionConfig)}
       </a>
-      <span className='dantawow-copyright'>
-        © {new Date().getFullYear()} {siteTitle}
+      .<br />
+      <BeiAnSite />
+      <BeiAnGongAn />
+      <span className='hidden busuanzi_container_site_pv'>
+        <i className='fas fa-eye' />
+        <span className='px-1 busuanzi_value_site_pv'> </span>
       </span>
+      <span className='pl-2 hidden busuanzi_container_site_uv'>
+        <i className='fas fa-users' />
+        <span className='px-1 busuanzi_value_site_uv'> </span>
+      </span>
+      <p className='text-xs pt-4 dark:text-gray-400'>
+        {siteTitle}
+        {bio && ` | ${bio}`}
+      </p>
+      <PoweredBy />
     </footer>
   )
 }
@@ -159,6 +184,7 @@ const SiteFrame = ({
       <Style />
       <div id='theme-dantawow' className='dantawow-shell'>
         <SiteHeader siteTitle={siteTitle} customMenu={customMenu} />
+        {children}
         {notice?.blockMap && (
           <section
             className='dantawow-notice'
@@ -168,15 +194,18 @@ const SiteFrame = ({
             <NotionPage post={notice} />
           </section>
         )}
-        {children}
-        <SiteFooter siteTitle={siteTitle} />
+        <SiteFooter siteTitle={siteTitle} notionConfig={NOTION_CONFIG} />
       </div>
     </>
   )
 }
 
 const PhotoGallery = ({ photos }) => (
-  <section className='dantawow-section' aria-labelledby='gallery-title'>
+  <section
+    className='dantawow-section'
+    id='gallery'
+    aria-labelledby='gallery-title'
+  >
     <div className='dantawow-section-heading'>
       <div>
         <p className='dantawow-eyebrow'>COLLECTED MOMENTS</p>
@@ -211,57 +240,30 @@ const PhotoGallery = ({ photos }) => (
   </section>
 )
 
-const FullBleedPhoto = ({ photo }) => (
-  <section className='dantawow-feature-photo' aria-label='代表作'>
-    <div className='dantawow-feature-photo-frame'>
-      {photo ? (
-        <Image
-          src={photo.src}
-          alt={photo.alt || '蛋挞窝的代表摄影作品'}
-          fill
-          sizes='100vw'
-          priority
-          unoptimized
-        />
-      ) : (
-        <div className='dantawow-feature-photo-placeholder' />
-      )}
-      <div className='dantawow-feature-photo-shade' />
-      <div className='dantawow-feature-photo-copy'>
-        <p className='dantawow-eyebrow'>A POSTCARD FROM OUT THERE</p>
-        <h2>
-          把远方，
-          <br />
-          带回家。
-        </h2>
-        <span className='dantawow-berry-block'>摄影 · 旅行 · 日常</span>
-      </div>
-      {photo?.caption && (
-        <p className='dantawow-feature-photo-caption'>{photo.caption}</p>
-      )}
-    </div>
-  </section>
-)
+// Notion Config 的 DANTAWOW_FAVORITES：JSON 数组，元素为 { "title", "note" }
+const getFavorites = notionConfig => {
+  const favorites = notionConfig?.DANTAWOW_FAVORITES
+  return (Array.isArray(favorites) ? favorites : []).filter(
+    item => typeof item?.title === 'string' && item.title.trim()
+  )
+}
 
-const FavoriteThings = () => (
-  <section
-    className='dantawow-section dantawow-favorites'
-    id='things-i-love'
-    aria-labelledby='favorites-title'
-  >
+const FavoriteThings = ({ favorites }) => (
+  <section className='dantawow-section' aria-labelledby='favorites-title'>
     <div className='dantawow-section-heading'>
       <div>
         <p className='dantawow-eyebrow'>THINGS I KEEP CLOSE</p>
         <h2 id='favorites-title'>我喜欢的东西</h2>
       </div>
-      <span>慢慢收藏中</span>
     </div>
-    <div className='dantawow-favorites-placeholder'>
-      <span>一本反复翻开的书</span>
-      <span>一件陪伴日常的器物</span>
-      <span>一个想再去一次的地方</span>
-      <p>喜欢的书、器物和小小念头，会在这里慢慢住下来。</p>
-    </div>
+    <ul className='dantawow-favorites'>
+      {favorites.map(item => (
+        <li key={item.title}>
+          <strong>{item.title}</strong>
+          {item.note && <span>{item.note}</span>}
+        </li>
+      ))}
+    </ul>
   </section>
 )
 
@@ -387,16 +389,10 @@ const LayoutIndex = ({
 }) => {
   const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
   const tagline = getSiteTagline(siteInfo, NOTION_CONFIG)
-  const categories = (
-    Array.isArray(categoryOptions) ? categoryOptions : []
-  ).filter(
-    category => typeof category?.name === 'string' && category.name.trim()
-  )
-  const heroPhoto =
-    galleryPhotos.find(photo => photo.featured) || galleryPhotos[0]
   const featuredPosts = (Array.isArray(allNavPages) ? allNavPages : []).filter(
     post => post.ext?.featured === true
   )
+  const favorites = getFavorites(NOTION_CONFIG)
   const author = getAuthorName(NOTION_CONFIG)
 
   return (
@@ -405,33 +401,11 @@ const LayoutIndex = ({
         siteTitle={siteTitle}
         tagline={tagline}
         heroImages={heroImages}
+        categoryOptions={categoryOptions}
       />
 
-      <section className='dantawow-category-section' aria-label='内容分类'>
-        {categories.map((category, index) => (
-          <SmartLink
-            href={`/category/${encodeURIComponent(category.name)}`}
-            className='dantawow-category'
-            key={category.id || category.name}
-            prefetch={false}
-          >
-            <span className='dantawow-category-number'>
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span className='dantawow-category-name'>{category.name}</span>
-            <span className='dantawow-category-note'>
-              {category.count} 篇文章
-            </span>
-            <span className='dantawow-category-arrow' aria-hidden='true'>
-              ↗
-            </span>
-          </SmartLink>
-        ))}
-      </section>
-
-      <FullBleedPhoto photo={heroPhoto} />
-      <FavoriteThings />
       <PhotoGallery photos={galleryPhotos} />
+      {favorites.length > 0 && <FavoriteThings favorites={favorites} />}
       <ArticleList
         posts={featuredPosts}
         title='精选文章'
