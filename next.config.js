@@ -405,6 +405,12 @@ const nextConfig = {
   webpack: (config, { dev, isServer }) => {
     // 动态主题：添加 resolve.alias 配置，将动态路径映射到实际路径
     config.resolve.alias['@'] = path.resolve(__dirname)
+    // 默认主题静态打进主包，保证浏览器 hydration 时布局已就绪（见 PATCHES.md）
+    config.resolve.alias['@default-theme$'] = path.resolve(
+      __dirname,
+      'themes',
+      BLOG.THEME
+    )
     config.resolve.alias['lodash.throttle'] = path.resolve(
       __dirname,
       'lib/utils/throttle.js'
@@ -415,7 +421,7 @@ const nextConfig = {
         '[ThemeResolver][webpack]',
         JSON.stringify({
           note:
-            'Layouts load via dynamic import(@/themes/<name>). Theme folder follows runtime NEXT_PUBLIC_THEME / Notion; no compile-time @theme-components alias.',
+            'The build-time default theme is bundled statically via @default-theme; other themes load via dynamic import(@/themes/<name>).',
           envTheme: process.env.NEXT_PUBLIC_THEME || null,
           configTheme: BLOG.THEME,
           themeFolderPath: path.resolve(__dirname, 'themes', BLOG.THEME)

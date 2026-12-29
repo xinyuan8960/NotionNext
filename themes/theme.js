@@ -2,6 +2,8 @@ import BLOG, { LAYOUT_MAPPINGS } from '@/blog.config'
 import getConfig from 'next/config'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
+import { useEffect, useState } from 'react'
+import * as defaultThemeModule from '@default-theme'
 import { getQueryParam, getQueryVariable, isBrowser } from '../lib/utils'
 
 // 在next.config.js中扫描所有主题
@@ -51,6 +53,26 @@ const normalizeThemeName = themeValue => {
   const firstTheme = themeValue.split(',')[0].trim()
   if (!firstTheme) return BLOG.THEME
   return THEMES.includes(firstTheme) ? firstTheme : BLOG.THEME
+}
+
+// 编译期默认主题已静态打包，服务端和浏览器首次渲染都能同步取到布局。
+// 若改用 dynamic()，浏览器 hydration 时代码块尚未下载，布局会先渲染为空，
+// 与服务端 HTML 不匹配（React #418 / #423），整页被丢弃重建。
+const isDefaultTheme = themeName => themeName === normalizeThemeName(BLOG.THEME)
+
+let hasHydrated = false
+
+/**
+ * 首次 hydration 完成前返回 false。
+ * 静态页面的 HTML 不含 ?theme= 参数，必须先按默认主题接管，再切换主题。
+ */
+export const useHydrated = () => {
+  const [hydrated, setHydrated] = useState(hasHydrated)
+  useEffect(() => {
+    hasHydrated = true
+    setHydrated(true)
+  }, [])
+  return hydrated
 }
 
 const scheduleFixThemeDOM = (delay = 120) => {
@@ -117,6 +139,7 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  if (isDefaultTheme(normalizedTheme)) return defaultThemeModule.LayoutBase
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -151,6 +174,10 @@ export const DynamicLayout = props => {
  * 取得（或创建并缓存）某主题的页面布局组件
  */
 const getLayoutComponent = (themeName, layoutName) => {
+  if (isDefaultTheme(themeName)) {
+    return defaultThemeModule[layoutName] || defaultThemeModule.LayoutSlug
+  }
+
   const cacheKey = `${themeName}:${layoutName}`
   if (layoutByThemeCache.has(cacheKey)) {
     return layoutByThemeCache.get(cacheKey)
@@ -183,7 +210,10 @@ const getLayoutComponent = (themeName, layoutName) => {
  */
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
-  const themeQuery = getCurrentTheme(router, theme)
+  const hydrated = useHydrated()
+  const themeQuery = hydrated
+    ? getCurrentTheme(router, theme)
+    : normalizeThemeName(theme)
   scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
   return getLayoutComponent(themeQuery, layoutName)
 }
@@ -293,15 +323,4 @@ export const loadDarkModeFromLocalStorage = () => {
  */
 export const saveDarkModeToLocalStorage = newTheme => {
   localStorage.setItem('darkMode', newTheme)
-}
-
-// Next.js 在每次服务端渲染前，只预加载此前已登记的 dynamic 组件。
-// 布局若等到渲染时才登记，进程启动后的头几次渲染会输出空 HTML 并被 ISR 缓存，
-// 因此服务端在模块加载时就登记默认主题的全部布局。
-if (!isBrowser) {
-  const defaultTheme = normalizeThemeName(BLOG.THEME)
-  getBaseLayoutByTheme(defaultTheme)
-  new Set(Object.values(LAYOUT_MAPPINGS)).forEach(layoutName =>
-    getLayoutComponent(defaultTheme, layoutName)
-  )
 }

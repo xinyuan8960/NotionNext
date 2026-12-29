@@ -15,6 +15,8 @@ const customJestConfig = {
   
   // Module name mapping for path aliases
   moduleNameMapper: {
+    // next.config.js 的 @default-theme 别名；单测不渲染整套主题，指向轻量模块即可
+    '^@default-theme$': '<rootDir>/themes/dantawow/config.js',
     '^@/(.*)$': '<rootDir>/$1',
     '^@/components/(.*)$': '<rootDir>/components/$1',
     '^@/lib/(.*)$': '<rootDir>/lib/$1',
