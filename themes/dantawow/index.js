@@ -4,7 +4,6 @@ import SmartLink from '@/components/SmartLink'
 import Comment from '@/components/Comment'
 import NotionPage from '@/components/NotionPage'
 import ShareBar from '@/components/ShareBar'
-import { useGlobal } from '@/lib/global'
 import CONFIG from './config'
 import gallery from './gallery.json'
 import HouseHero from './HouseHero'
@@ -93,8 +92,7 @@ const SiteFooter = ({ siteTitle }) => {
   )
 }
 
-const SiteFrame = ({ children }) => {
-  const { siteInfo, NOTION_CONFIG } = useGlobal()
+const SiteFrame = ({ children, siteInfo, NOTION_CONFIG }) => {
   const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
 
   return (
@@ -244,16 +242,21 @@ const ArticleList = ({
   </section>
 )
 
-const LayoutBase = ({ children }) => <SiteFrame>{children}</SiteFrame>
+const LayoutBase = ({ children, siteInfo, NOTION_CONFIG }) => (
+  <SiteFrame siteInfo={siteInfo} NOTION_CONFIG={NOTION_CONFIG}>
+    {children}
+  </SiteFrame>
+)
 
 const LayoutIndex = ({
   posts = [],
   latestPosts = [],
   categoryOptions = [],
+  siteInfo,
+  NOTION_CONFIG,
   galleryPhotos = gallery,
   heroImages = null
 }) => {
-  const { siteInfo, NOTION_CONFIG } = useGlobal()
   const siteTitle = getSiteTitle(siteInfo, NOTION_CONFIG)
   const tagline = getSiteTagline(siteInfo, NOTION_CONFIG)
   const categories = categoryOptions.filter(
