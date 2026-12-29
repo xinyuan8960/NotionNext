@@ -15,11 +15,12 @@ export default function Category(props) {
 
 export async function getStaticProps({ params: { category }, locale }) {
   const from = 'category-props'
-  let props = await fetchGlobalAllData({ from, locale })
+  let props = (await fetchGlobalAllData({ from, locale })) || {}
+  const allPages = Array.isArray(props.allPages) ? props.allPages : []
 
   // 过滤状态
-  props.posts = props.allPages?.filter(
-    page => page.type === 'Post' && page.status === 'Published'
+  props.posts = allPages.filter(
+    page => page?.type === 'Post' && page.status === 'Published'
   )
   // 处理过滤
   props.posts = props.posts.filter(
@@ -56,11 +57,17 @@ export async function getStaticProps({ params: { category }, locale }) {
 
 export async function getStaticPaths() {
   const from = 'category-paths'
-  const { categoryOptions } = await fetchGlobalAllData({ from })
+  const data = (await fetchGlobalAllData({ from })) || {}
+  const categoryOptions = Array.isArray(data.categoryOptions)
+    ? data.categoryOptions
+    : []
   return {
-    paths: Object.keys(categoryOptions).map(category => ({
-      params: { category: categoryOptions[category]?.name }
-    })),
+    paths: categoryOptions
+      .filter(
+        category =>
+          typeof category?.name === 'string' && category.name.length > 0
+      )
+      .map(category => ({ params: { category: category.name } })),
     fallback: true
   }
 }

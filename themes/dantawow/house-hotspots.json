@@ -1,0 +1,39 @@
+{
+  "aspectRatio": {
+    "desktop": "4 / 3",
+    "mobile": "1 / 2"
+  },
+  "alt": "冬夜里的蛋挞窝：书架、地图、雪山窗景、壁炉、茶几相机和地毯上的猫",
+  "hotspots": {
+    "desktop": {
+      "bookshelf": { "x": 10, "y": 40, "width": 18, "height": 24 },
+      "camera": { "x": 49, "y": 87, "width": 18, "height": 16 },
+      "map": { "x": 29, "y": 35, "width": 20, "height": 18 },
+      "cat": {
+        "x": 66,
+        "y": 90,
+        "width": 26,
+        "height": 18,
+        "indicator": { "x": 54, "y": 84 }
+      },
+      "fireplace": { "x": 90, "y": 70, "width": 18, "height": 24 },
+      "fireplaceGlow": { "x": 90, "y": 70, "width": 16, "height": 13 },
+      "windowGlass": { "x": 46.2, "y": 18.2, "width": 33.6, "height": 41.2 }
+    },
+    "mobile": {
+      "bookshelf": { "x": 10, "y": 32, "width": 20, "height": 24 },
+      "camera": { "x": 58, "y": 82, "width": 22, "height": 16 },
+      "map": { "x": 28, "y": 42, "width": 20, "height": 16 },
+      "cat": {
+        "x": 68,
+        "y": 93,
+        "width": 54,
+        "height": 14,
+        "indicator": { "x": 43, "y": 90 }
+      },
+      "fireplace": { "x": 82, "y": 62, "width": 22, "height": 18 },
+      "fireplaceGlow": { "x": 82, "y": 62, "width": 20, "height": 16 },
+      "windowGlass": { "x": 33, "y": 14, "width": 47, "height": 34 }
+    }
+  }
+}
