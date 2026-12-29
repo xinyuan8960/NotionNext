@@ -106,7 +106,7 @@ describe('parseGalleryPhotos', () => {
     expect(parseGalleryPhotos(recordMap)).toEqual([
       { src: url('a'), alt: '一', caption: '第一' },
       { src: url('b'), alt: '二', caption: '第二' },
-      { src: url('z'), alt: '无序号', caption: '' }
+      { src: url('z'), alt: '无序号', caption: '无序号' }
     ])
   })
 

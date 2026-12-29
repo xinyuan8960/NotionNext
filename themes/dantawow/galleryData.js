@@ -81,7 +81,7 @@ export const parseGalleryPhotos = recordMap => {
     .map(row => ({
       src: row['图片URL'],
       alt: row['画面描述'] || '',
-      caption: row['文案'] || '',
+      caption: row['文案'] || row['画面描述'] || '',
       order: row['排序'] ? Number(row['排序']) : Infinity
     }))
     .sort((a, b) => (a.order === b.order ? 0 : a.order - b.order))
