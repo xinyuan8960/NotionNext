@@ -99,6 +99,10 @@ R2 上的旧图不会自动删除。删除前先确认地址已不在 `notion-im
 - [x] 照片墙 5 张照片定稿（保留相机水印）
 - [x] 照片文案改在 Notion 填写，兜底文案已同步
 - [ ] 填写收藏区文案
-- [ ] 调整两篇文章的分类：Credit Risk Modeling、如何写好 Prompt
+- [x] Credit Risk Modeling、如何写好 Prompt 两篇保持「学习分享」分类
 - [ ] 用真 iPhone 确认火焰声
 - [ ] 以上完成并确认后部署 Production，再复查正式站的 robots 和 RSS 域名
+
+## 以后再做
+
+- 技术博客专页：直接使用「学习分享」分类页（`/category/学习分享`），新文章选这个分类就会自动收录。名称和入口待定

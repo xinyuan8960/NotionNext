@@ -15,8 +15,7 @@ export const config = {
 const CATEGORY_REDIRECTS = new Map([
   ['光与影相', '摄影'],
   ['心情随笔', '随笔'],
-  ['游荡世界', '游记'],
-  ['学习分享', '随笔']
+  ['游荡世界', '游记']
 ])
 
 function redirectLegacyCategory(req: NextRequest) {
