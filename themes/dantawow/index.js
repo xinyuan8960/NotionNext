@@ -11,12 +11,13 @@ import PoweredBy from '@/components/PoweredBy'
 import ShareBar from '@/components/ShareBar'
 import { siteConfig } from '@/lib/config'
 import { useRouter } from 'next/router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import ArticleHero from './ArticleHero'
 import ArticleToc from './ArticleToc'
 import CONFIG from './config'
 import gallery from './gallery.json'
 import HouseHero from './HouseHero'
+import { localizeImageUrl, localizePostImages } from './notionImages'
 import { formatPublishDate, getCategoryColumns, getRecentPosts } from './posts'
 import { useArticleFont } from './useArticleFont'
 import { Style } from './style'
@@ -250,7 +251,7 @@ const ArticleCard = ({ post, author }) => (
       <div className='dantawow-article-cover'>
         <SmartLink href={getArticleHref(post)} prefetch={false}>
           <Image
-            src={post.pageCoverThumbnail}
+            src={localizeImageUrl(post.pageCoverThumbnail)}
             alt={`${post.title} 封面`}
             fill
             sizes='(max-width: 700px) 100vw, 50vw'
@@ -561,7 +562,8 @@ const ArticleLock = ({ validPassword }) => {
   )
 }
 
-const LayoutSlug = ({ post, lock, validPassword }) => {
+const LayoutSlug = ({ post: notionPost, lock, validPassword }) => {
+  const post = useMemo(() => localizePostImages(notionPost), [notionPost])
   useArticleFont()
   const toc = !lock && Array.isArray(post?.toc) ? post.toc : []
 

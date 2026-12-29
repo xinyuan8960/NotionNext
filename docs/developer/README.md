@@ -21,6 +21,7 @@
 | 项目治理 | [GOVERNANCE.zh-CN.md](../../GOVERNANCE.zh-CN.md) | [GOVERNANCE.md](../../GOVERNANCE.md) |
 | 主题迁移 | [THEME_MIGRATION_GUIDE.zh-CN.md](./THEME_MIGRATION_GUIDE.zh-CN.md) | [THEME_MIGRATION_GUIDE.md](./THEME_MIGRATION_GUIDE.md) |
 | DantaWow 数据契约 | [DANTAWOW_NOTION_DATA_MAP.md](./DANTAWOW_NOTION_DATA_MAP.md) | — |
+| DantaWow 运维手册 | [DANTAWOW_RUNBOOK.md](./DANTAWOW_RUNBOOK.md) | — |
 | 版本更新说明 | [UPDATE.md](./UPDATE.md) | — |
 | 社区路线图 | [COMMUNITY_SITE_ROADMAP.md](./COMMUNITY_SITE_ROADMAP.md) | — |
 | 5.0 愿景与参与方向 | [VISION_ROADMAP.md](./VISION_ROADMAP.md) | — |

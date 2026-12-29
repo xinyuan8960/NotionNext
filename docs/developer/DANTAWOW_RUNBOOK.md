@@ -1,0 +1,69 @@
+# 蛋挞窝运维手册
+
+## 新文章发布后：把图片迁到 R2
+
+### 为什么要做
+
+- Notion 的图片链接几小时后过期。页面久没人访问时，第一位访客会看到坏图。
+- iPhone、无人机导出的 HEIC 图片只有 Safari 能显示，Chrome、Edge、Firefox 都不行。
+
+脚本把图片转成 WebP（最长边 2000px，去掉拍摄位置等信息）传到 R2，再把「Notion 图片 ID → R2 地址」写进 `themes/dantawow/notion-images.json`。页面显示时按这份对照表替换。Notion 里的内容不会被改动，表里没有的图片照旧走 Notion。
+
+### 什么时候跑
+
+- 发布了带图片的新文章
+- 给旧文章加了图，或换了图、换了封面
+
+没有图片的文章不用跑。
+
+### 准备（只需一次）
+
+- 用 Mac 运行。HEIC 转换依赖 macOS 自带的 `sips`。
+- 仓库根目录的 `.env.local` 里要有 `R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET_NAME`、`R2_PUBLIC_BASE_URL`。这个文件不要提交。
+
+### 步骤
+
+1. 在 Notion 把文章设为已发布，打开 <https://www.dantawow.com>，确认文章能看到。首次出现可能要等一两分钟，刷新两次。
+2. 在仓库根目录试运行，看看会处理哪些图片。关键词是文章标题里的任意一段：
+
+   ```bash
+   node themes/dantawow/migrate-notion-images.js 黄石 --dry-run
+   ```
+
+3. 确认无误后正式运行：
+
+   ```bash
+   node themes/dantawow/migrate-notion-images.js 黄石
+   ```
+
+   不写关键词就检查全部文章。已经迁过的图片会自动跳过，可以放心重复跑。
+
+4. 最后一行应显示「失败 0 项」。
+5. 提交对照表并推送：
+
+   ```bash
+   git add themes/dantawow/notion-images.json
+   git commit -m "Migrate images for new post"
+   git push
+   ```
+
+6. 等 Vercel 部署完成，用 **Chrome** 打开文章，从头翻到尾确认图片都在。不要只用 Safari 检查，它能显示 HEIC，看不出问题。
+
+### 参数
+
+| 参数 | 作用 |
+| --- | --- |
+| `关键词` 或 `/article/…` | 只处理标题包含关键词的文章，或指定路径的页面 |
+| `--dry-run` | 只下载和试转，不上传，不写对照表 |
+| `--site=网址` | 从哪个站点读取文章，默认正式站。读 Vercel 预览站需要 `.env.local` 里有 `VERCEL_AUTOMATION_BYPASS_SECRET` |
+
+### 出问题时
+
+| 现象 | 处理 |
+| --- | --- |
+| 没有匹配的页面 | 文章还没出现在站点上，回到第 1 步；或检查关键词 |
+| 下载失败 HTTP 403 / 419 | 链接过期。脚本会自动重取一次，仍失败就等一分钟再跑 |
+| 缺少 `R2_…` 变量 | 检查 `.env.local` |
+| 某张图部署后不对 | 从 `notion-images.json` 删掉那一行再推送，会立刻恢复为 Notion 原图 |
+
+R2 上的旧图不会自动删除。删除前先确认地址已不在 `notion-images.json` 里。
