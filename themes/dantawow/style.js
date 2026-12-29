@@ -1068,6 +1068,43 @@ export const Style = () => (
       font-size: 1em;
     }
 
+    /* 标题层级：段前距明显大于段后距，让标题归属下文 */
+    .dantawow-post-body .notion-h {
+      font-weight: 700;
+      line-height: 1.45;
+      padding: 0;
+    }
+
+    .dantawow-post-body .notion-h b {
+      font-weight: inherit;
+    }
+
+    .dantawow-post-body .notion-h1 {
+      font-size: 28px;
+      margin: 72px 0 20px;
+    }
+
+    .dantawow-post-body .notion-h2 {
+      font-size: 22px;
+      margin: 56px 0 16px;
+    }
+
+    .dantawow-post-body .notion-h3 {
+      font-size: 18px;
+      margin: 40px 0 12px;
+    }
+
+    /* 紧跟上级标题的小标题、文章开头的标题，不再叠加大段前距 */
+    .dantawow-post-body .notion-h1 + .notion-h2,
+    .dantawow-post-body .notion-h1 + .notion-h3,
+    .dantawow-post-body .notion-h2 + .notion-h3 {
+      margin-top: 20px;
+    }
+
+    .dantawow-post-body .notion-h:first-child {
+      margin-top: 0;
+    }
+
     .dantawow-article-hero {
       align-items: center;
       color: #fffaf0;
@@ -1168,7 +1205,7 @@ export const Style = () => (
 
     .dantawow-toc-mobile summary {
       cursor: pointer;
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .dantawow-toc-mobile .dantawow-toc-list {
@@ -1179,7 +1216,7 @@ export const Style = () => (
       border-left: 2px solid var(--dt-line);
       color: var(--dt-muted);
       display: block;
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1.5;
       padding: 5px 0;
     }
@@ -1195,10 +1232,11 @@ export const Style = () => (
     }
 
     @media (min-width: 1024px) {
+      /* 正文与目录作为一组居中，左右留白对称 */
       .dantawow-post.has-toc {
         display: grid;
-        gap: 40px;
-        grid-template-columns: minmax(0, 680px) 200px;
+        gap: 48px;
+        grid-template-columns: minmax(0, 680px) 220px;
         justify-content: center;
         max-width: none;
       }
@@ -1230,31 +1268,16 @@ export const Style = () => (
       }
     }
 
-    /* 够宽时正文居中于页面，目录放右侧留白 */
-    @media (min-width: 1200px) {
-      .dantawow-post.has-toc {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
-      }
-
-      .has-toc .dantawow-post-body {
-        grid-column: 2;
-      }
-
-      .dantawow-toc {
-        grid-column: 3;
-      }
-    }
-
     .dantawow-toc-title {
       display: flex;
-      font-size: 14px;
+      font-size: 15px;
       justify-content: space-between;
       margin: 0 0 10px;
     }
 
     .dantawow-toc-title span {
       color: var(--dt-muted);
-      font-size: 12px;
+      font-size: 14px;
     }
 
     .dantawow-toc-progress {

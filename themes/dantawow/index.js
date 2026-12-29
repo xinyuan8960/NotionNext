@@ -18,6 +18,7 @@ import CONFIG from './config'
 import gallery from './gallery.json'
 import HouseHero from './HouseHero'
 import { formatPublishDate, getCategoryColumns, getRecentPosts } from './posts'
+import { useArticleFont } from './useArticleFont'
 import { Style } from './style'
 
 const getSiteTitle = (siteInfo, notionConfig) =>
@@ -561,6 +562,7 @@ const ArticleLock = ({ validPassword }) => {
 }
 
 const LayoutSlug = ({ post, lock, validPassword }) => {
+  useArticleFont()
   const toc = !lock && Array.isArray(post?.toc) ? post.toc : []
 
   return (
