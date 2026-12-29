@@ -16,7 +16,10 @@ const categories = [
   { name: '随笔', note: '一些慢慢想清楚的事' }
 ]
 
-const getSiteTitle = () => siteConfig('TITLE') || '蛋挞窝'
+const getSiteTitle = () => {
+  const title = siteConfig('TITLE')
+  return title && title !== 'NotionNext BLOG' ? title : '蛋挞窝'
+}
 
 const EggTartMark = () => (
   <svg
