@@ -16,6 +16,12 @@ const createRecordMap = (rows, { wrapped = false } = {}) => {
   const wrap = value => (wrapped ? { value: { value } } : { value })
   const block = {
     [PAGE]: wrap({ id: PAGE, type: 'page', content: ['db'] }),
+    posts: wrap({
+      id: 'posts',
+      type: 'collection_view_page',
+      collection_id: 'postsCol',
+      view_ids: ['postsView']
+    }),
     db: wrap({
       id: 'db',
       type: 'collection_view',
@@ -39,6 +45,7 @@ const createRecordMap = (rows, { wrapped = false } = {}) => {
   return {
     block,
     collection: {
+      postsCol: wrap({ schema: { title: { name: 'title', type: 'title' } } }),
       col: wrap({
         schema: {
           title: { name: 'Name', type: 'title' },
@@ -66,6 +73,7 @@ describe('getGalleryPageId', () => {
     `https://www.notion.so/${HEX}`,
     `https://www.notion.so/me/照片墙-${HEX}?pvs=4`,
     `https://app.notion.com/p/${HEX}?v=2054c8e88c5480ec91b8c8303b211351`,
+    `https://app.notion.com/p/2054c8e88c5480ec91b8c8303b211351?v=1804c8e88c54818ea7b9000c3c71a0cf&p=${HEX}&pm=s`,
     PAGE
   ])('reads the page id from %s', value => {
     expect(getGalleryPageId({ DANTAWOW_GALLERY: value })).toBe(PAGE)

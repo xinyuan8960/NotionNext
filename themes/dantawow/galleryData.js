@@ -14,13 +14,11 @@ import {
 export const getGalleryPageId = notionConfig => {
   const value = notionConfig?.DANTAWOW_GALLERY
   if (typeof value !== 'string') return null
-  // 去掉参数，?v= 后面是视图 ID
-  const id = value
-    .trim()
-    .split(/[?#]/)[0]
-    .match(
-      /([0-9a-f]{8})-?([0-9a-f]{4})-?([0-9a-f]{4})-?([0-9a-f]{4})-?([0-9a-f]{12})\/?$/i
-    )
+  // 从数据库侧边打开的页面，页面 ID 在 p 参数里；v 参数是视图 ID，不能用
+  const [path, query = ''] = value.trim().split('#')[0].split('?')
+  const id = (new URLSearchParams(query).get('p') || path).match(
+    /([0-9a-f]{8})-?([0-9a-f]{4})-?([0-9a-f]{4})-?([0-9a-f]{4})-?([0-9a-f]{12})\/?$/i
+  )
   return id ? id.slice(1).join('-').toLowerCase() : null
 }
 
@@ -42,19 +40,27 @@ const readRow = (properties, schema) => {
  */
 export const parseGalleryPhotos = recordMap => {
   const blocks = recordMap?.block || {}
+  const getCollectionId = block =>
+    block.collection_id || block.format?.collection_pointer?.id
+  const getSchema = collectionId =>
+    normalizeSchema(
+      normalizeCollection(recordMap.collection?.[collectionId])?.schema
+    )
+
+  // Notion 会连带返回上级的文章数据库，按列名认出照片数据库
   const database = Object.values(blocks)
     .map(normalizePageBlock)
-    .find(block => /^collection_view(_page)?$/.test(block?.type))
+    .find(
+      block =>
+        /^collection_view(_page)?$/.test(block?.type) &&
+        Object.values(getSchema(getCollectionId(block))).some(
+          column => column.name.trim() === '图片URL'
+        )
+    )
   if (!database) return []
 
-  const collections = recordMap.collection || {}
-  const collectionId =
-    database.collection_id ||
-    database.format?.collection_pointer?.id ||
-    Object.keys(collections)[0]
-  const schema = normalizeSchema(
-    normalizeCollection(collections[collectionId])?.schema
-  )
+  const collectionId = getCollectionId(database)
+  const schema = getSchema(collectionId)
 
   const seen = new Set()
   return getAllPageIds(
