@@ -1,7 +1,7 @@
 {
   "fireplace": {
     "src": "https://img.dantawow.com/audio/fireplace-94abb3cebf2e.m4a",
-    "volume": 0.4,
+    "volume": 0.6,
     "fadeSeconds": 1,
     "loopStart": 0.25,
     "loopEnd": 15.701292

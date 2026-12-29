@@ -1039,11 +1039,33 @@ export const Style = () => (
 
     .dantawow-post {
       margin: 0 auto;
-      max-width: 760px;
+      max-width: 680px;
     }
 
     .dantawow-post-body {
       min-width: 0;
+    }
+
+    /* 正文排版；!important 用于盖过 styles/notion.css 的同名规则 */
+    .dantawow-post-body .notion {
+      font-family: 'Noto Serif SC', 'Songti SC', Georgia, serif !important;
+      font-size: 18px;
+      line-height: 1.9;
+    }
+
+    .dantawow-post-body .notion-text,
+    .dantawow-post-body .notion-quote,
+    .dantawow-post-body .notion-list {
+      line-height: 1.9;
+      margin: 0 0 1.2em !important;
+    }
+
+    .dantawow-post-body .notion-text {
+      padding: 0 !important;
+    }
+
+    .dantawow-post-body .notion-quote {
+      font-size: 1em;
     }
 
     .dantawow-article-hero {
@@ -1175,9 +1197,9 @@ export const Style = () => (
     @media (min-width: 1024px) {
       .dantawow-post.has-toc {
         display: grid;
-        gap: 56px;
-        grid-template-columns: minmax(0, 760px) 260px;
-        justify-content: space-between;
+        gap: 40px;
+        grid-template-columns: minmax(0, 680px) 200px;
+        justify-content: center;
         max-width: none;
       }
 
@@ -1205,6 +1227,21 @@ export const Style = () => (
         overscroll-behavior: contain;
         position: relative;
         scrollbar-width: thin;
+      }
+    }
+
+    /* 够宽时正文居中于页面，目录放右侧留白 */
+    @media (min-width: 1200px) {
+      .dantawow-post.has-toc {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+      }
+
+      .has-toc .dantawow-post-body {
+        grid-column: 2;
+      }
+
+      .dantawow-toc {
+        grid-column: 3;
       }
     }
 
